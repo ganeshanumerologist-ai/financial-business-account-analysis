@@ -16,18 +16,20 @@ import uuid
 from collections import deque
 from datetime import datetime, timezone
 
-LOG_DIR = os.environ.get("ARTHIVIO_LOG_DIR", "logs")
+from . import env
+
+LOG_DIR = env.get("LOG_DIR", "logs") or "logs"
 _STARTED_AT = datetime.now(timezone.utc)
 
 
 def log_path() -> str:
-    return os.path.abspath(os.path.join(LOG_DIR, "arthivio.log"))
+    return os.path.abspath(os.path.join(LOG_DIR, "finintel.log"))
 
 
 def setup_logging() -> None:
     """Create a file + stderr logger once. Safe to call repeatedly."""
     os.makedirs(LOG_DIR, exist_ok=True)
-    logger = logging.getLogger("arthivio")
+    logger = logging.getLogger("finintel")
     if logger.handlers:
         return
     logger.setLevel(logging.INFO)
@@ -55,12 +57,12 @@ def new_error_id() -> str:
 def log_info(message: str, **fields) -> None:
     setup_logging()
     extra = " ".join(f"{k}={v}" for k, v in fields.items())
-    logging.getLogger("arthivio").info("%s %s", message, extra)
+    logging.getLogger("finintel").info("%s %s", message, extra)
 
 
 def log_exception(error_id: str, method: str, path: str, exc: BaseException) -> None:
     setup_logging()
-    logging.getLogger("arthivio").error(
+    logging.getLogger("finintel").error(
         "error_id=%s method=%s path=%s exception=%r\n%s",
         error_id, method, path, exc, traceback.format_exc(),
     )

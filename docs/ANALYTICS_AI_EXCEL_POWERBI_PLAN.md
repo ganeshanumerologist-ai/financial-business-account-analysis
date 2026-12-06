@@ -1,4 +1,4 @@
-# ARTHIVIO — Analytics, AI, Excel and Power BI Plan
+# FinIntel — Analytics, AI, Excel and Power BI Plan
 
 | Field | Value |
 |---|---|

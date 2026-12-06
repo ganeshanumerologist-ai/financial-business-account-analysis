@@ -1,4 +1,4 @@
-"""Real .xlsx workbook export for ARTHIVIO.
+"""Real .xlsx workbook export for FinIntel.
 
 The workbook is a presentation layer only. Every amount is derived from the
 posted journal through :mod:`app.analytics` and the deterministic accounting
@@ -258,7 +258,7 @@ def _cover(wb, tenant, data: dict) -> None:
     ws.merge_cells("B2:G2")
     ws.merge_cells("B3:G3")
     title = ws["B2"]
-    title.value = "ARTHIVIO"
+    title.value = "FinIntel"
     title.font = TITLE_FONT
     title.alignment = Alignment(horizontal="left", vertical="center", indent=1)
     ws.row_dimensions[2].height = 52
@@ -317,7 +317,7 @@ def _cover(wb, tenant, data: dict) -> None:
     _note(
         ws,
         row,
-        "This workbook is an output of the ARTHIVIO accounting engine. The posted journal "
+        "This workbook is an output of the FinIntel accounting engine. The posted journal "
         "remains the source of truth. INR values are display values converted from integer "
         "paise; the exact paise source appears on the KPI sheet. No AI, cache or forecast "
         "writes an authoritative total.",
@@ -334,7 +334,7 @@ def _read_me(wb) -> None:
     _fit(ws, [3, 30, 24, 18, 18, 18, 18])
 
     lines = [
-        ("What this is", "A real .xlsx workbook built from ARTHIVIO's deterministic accounting and "
+        ("What this is", "A real .xlsx workbook built from FinIntel's deterministic accounting and "
                          "analytics layer for the selected period."),
         ("What it is not", "It is not a filed return, an audited statement, a forecast or a second "
                            "ledger. GST sheets are working aids, not filed returns or claimed ITC."),
@@ -929,8 +929,8 @@ def build_workbook(conn: sqlite3.Connection, tenant,
 
     wb = Workbook()
     wb.remove(wb.active)
-    wb.properties.creator = "ARTHIVIO"
-    wb.properties.title = f"ARTHIVIO actuals workbook - {_tenant_name(tenant)}"
+    wb.properties.creator = "FinIntel"
+    wb.properties.title = f"FinIntel actuals workbook - {_tenant_name(tenant)}"
     wb.properties.description = (
         "Generated from posted journal lines. Actuals only; no estimates or forecasts."
     )
@@ -959,4 +959,4 @@ def build_workbook(conn: sqlite3.Connection, tenant,
 
 
 def filename(tenant, date_to: str | None = None) -> str:
-    return f"arthivio-{_tenant_slug(tenant)}-actuals-{date_to or date.today().isoformat()}.xlsx"
+    return f"finintel-{_tenant_slug(tenant)}-actuals-{date_to or date.today().isoformat()}.xlsx"

@@ -18,12 +18,12 @@ TO = "2026-10-24"
 class Gstr1Test(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.mkdtemp(prefix="arthivio-gstr1-")
+        cls.tmp = tempfile.mkdtemp(prefix="finintel-gstr1-")
         cls.conn = db.connect(os.path.join(cls.tmp, "gstr1.db"))
         db.init_db(cls.conn)
         demo.seed_demo(cls.conn)
         cls.tid = cls.conn.execute(
-            "SELECT id FROM tenant WHERE slug='arthivio-demo'").fetchone()["id"]
+            "SELECT id FROM tenant WHERE slug='finintel-demo'").fetchone()["id"]
 
     @classmethod
     def tearDownClass(cls):

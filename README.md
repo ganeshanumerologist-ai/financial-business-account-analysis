@@ -1,4 +1,4 @@
-# ARTHIVIO — Smarter Finance. Stronger Business.
+# FinIntel — Smarter Finance. Stronger Business.
 
 Business finance, accounting and analytics platform for Indian SMEs.
 
@@ -123,7 +123,7 @@ Or step by step:
 
 ```powershell
 python -m pip install -r requirements.txt  # approved openpyxl dependency
-python -m unittest discover -s tests       # 350 tests
+python -m unittest discover -s tests       # 360 tests
 python -m app.server                       # http://127.0.0.1:8000
 ```
 
@@ -137,7 +137,7 @@ python scripts/seed_demo.py                # demo books (idempotent)
 To open the no-signin demo without the runner:
 
 ```powershell
-$env:ARTHIVIO_DEMO_AUTOLOGIN = "1"
+$env:FININTEL_DEMO_AUTOLOGIN = "1"
 python -m app.server                     # open http://127.0.0.1:8000/demo
 ```
 
@@ -149,22 +149,22 @@ Demo logins (synthetic data only — change before any real use):
 
 | Role | Email | Password |
 |---|---|---|
-| Owner | `owner@arthivio.test` | `ArthivioDemo!2026` |
-| Admin | `admin@arthivio.test` | `ArthivioDemo!2026` |
+| Owner | `owner@finintel.test` | `FinIntelDemo!2026` |
+| Admin | `admin@finintel.test` | `FinIntelDemo!2026` |
 
-Override the password with `ARTHIVIO_DEMO_PASSWORD`, the database path with `ARTHIVIO_DB`,
-the backup folder with `ARTHIVIO_BACKUP_DIR`, and the port with `PORT`.
+Override the password with `FININTEL_DEMO_PASSWORD`, the database path with `FININTEL_DB`,
+the backup folder with `FININTEL_BACKUP_DIR`, and the port with `PORT`.
 
 To open the workspace on a phone on the **same trusted Wi-Fi/LAN**:
 
 ```powershell
-$env:ARTHIVIO_HOST = "0.0.0.0"
+$env:FININTEL_HOST = "0.0.0.0"
 python -m app.server
 ```
 
 Then open `http://<this-PC-LAN-IP>:8000/login` on the phone. Windows Firewall may need an inbound
 allow rule for TCP 8000; do not expose this local demo server to an untrusted network. The default
-binding stays on `127.0.0.1` when `ARTHIVIO_HOST` is not set.
+binding stays on `127.0.0.1` when `FININTEL_HOST` is not set.
 
 ---
 
@@ -176,12 +176,12 @@ Build a self-contained folder that needs no Python installation and no internet:
 .\.venv\Scripts\python.exe scripts\build_windows_portable.py --zip
 ```
 
-The result is `dist\ARTHIVIO-Offline\` and `dist\ARTHIVIO-Offline-0.26.zip`. It contains the
+The result is `dist\FinIntel-Offline\` and `dist\FinIntel-Offline-0.26.zip`. It contains the
 official Python 3.14.6 embeddable runtime, `openpyxl`, the app, and Windows launchers:
 
-- `Start ARTHIVIO.bat` starts the local server and opens the browser.
-- `Backup ARTHIVIO.bat` creates a verified backup and copies it to an external-drive folder.
-- `Install autostart.bat` adds a desktop shortcut and starts ARTHIVIO minimized at Windows login.
+- `Start FinIntel.bat` starts the local server and opens the browser.
+- `Backup FinIntel.bat` creates a verified backup and copies it to an external-drive folder.
+- `Install autostart.bat` adds a desktop shortcut and starts FinIntel minimized at Windows login.
 - `Remove autostart.bat` removes those shortcuts.
 
 The first run opens `/setup` and creates the owner login. Data stays in the package's `data`
@@ -240,11 +240,11 @@ paid disk or a VPS; see `docs/DEPLOYMENT.md`.
 | Tax invoice | A4 print view with seller/buyer GSTIN, HSN/SAC, CGST/SGST vs IGST, amount in words, bank details and terms; browser Print / Save as PDF | `test_16_settings_and_print_invoice` |
 | Business settings | Owner-editable legal name, GSTIN, GST state, address, contact, bank details and invoice terms; validated and audited | `test_16_settings_and_print_invoice`, `MigrationTest` |
 | Backups | Consistent online backup, SHA-256, integrity + foreign-key + balanced-journal + row-count verification, recorded runs, CLI restore drill | `TestBackup`, `test_15_backup_over_http`, `scripts/backup.py` |
-| Diagnostics | `/system-check` read-only page for SQLite quick check, foreign keys, journal balance, latest backup, disk space and recent log; unhandled request errors return a friendly 500 page with an `ERR-XXXXXXXXXX` ID and `X-Error-ID` header, matched to `logs/arthivio.log` | `app/diagnostics.py`, `test_47_system_check_and_traceable_error_page`, `RUN-2026-11-04-02` |
+| Diagnostics | `/system-check` read-only page for SQLite quick check, foreign keys, journal balance, latest backup, disk space and recent log; unhandled request errors return a friendly 500 page with an `ERR-XXXXXXXXXX` ID and `X-Error-ID` header, matched to `logs/finintel.log` | `app/diagnostics.py`, `test_47_system_check_and_traceable_error_page`, `RUN-2026-11-04-02` |
 | Security | scrypt password hashing, server sessions with idle/absolute expiry, CSRF on every POST, RBAC matrix, login lockout, audit log | `TestSecurity`, `test_06_csrf_required` |
 | Tenancy | Every query is tenant-scoped; cross-tenant account, ledger, invoice, statement, receipt and export access is blocked and tested | `test_cross_tenant_account_rejected`, `test_08`, `test_foreign_invoice_rejected` |
 | UI | Responsive server-rendered UI: Tally-style grouped top menu with accessible dropdowns (Transactions, Entries, Books, Reports, Masters, Settings), ledger hub with account sidebar, white topbar with neutral charcoal ink, four saved light palettes (Ocean, Emerald, Violet, Sunset) chosen per user under Settings → Appearance, and a public product home page with inline SVG cityscape, a slightly lighter dark hero, a page-level four-colour picker and a dashboard preview; reference metrics are visibly labelled illustrative; no stock photos | `test_27_grouped_dropdown_navigation`, `test_28`, `test_29`, `test_30`, `test_37`, `test_38`, manual browser checks at desktop width; earlier `/home` Lighthouse 100 / 100 / 100 baseline not re-run after the landing picker |
-| Local demo mode | Opt-in `/demo` route (`ARTHIVIO_DEMO_AUTOLOGIN=1`), loopback-only, auto-login as the demo owner, normal session + audit event; 404 when disabled or non-loopback | `test_26_local_demo_autologin_is_opt_in`, `test_00_public_landing_page` |
+| Local demo mode | Opt-in `/demo` route (`FININTEL_DEMO_AUTOLOGIN=1`), loopback-only, auto-login as the demo owner, normal session + audit event; 404 when disabled or non-loopback | `test_26_local_demo_autologin_is_opt_in`, `test_00_public_landing_page` |
 
 ## What is not built yet (honest gaps)
 
@@ -286,7 +286,7 @@ app/
   backup.py       online backup + verification (integrity, FKs, balance, row counts)
   server.py       HTTP server + server-rendered UI (stdlib only)
   demo.py         synthetic demo books
-tests/            346 unittest cases (unit + end-to-end HTTP)
+tests/            360 unittest cases (unit + end-to-end HTTP)
 scripts/          seed_demo.py, backup.py, restore_verify.py
 dev.ps1           test → seed → run
 ```
@@ -303,7 +303,7 @@ balanced journal or vice versa.
 python -m unittest discover -s tests -v
 ```
 
-Last verified: **350 tests, OK, 46.764 s**, Python 3.14.6, Windows.
+Last verified: **360 tests, OK, 51.452 s**, Python 3.14.6, Windows.
 
 Backup drill:
 

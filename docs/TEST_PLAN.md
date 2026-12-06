@@ -1,4 +1,4 @@
-# ARTHIVIO — Test Plan
+# FinIntel — Test Plan
 
 | Field | Value |
 |---|---|
@@ -12,7 +12,7 @@
 
 ## 1. Purpose and scope
 
-Define how ARTHIVIO will be verified so that no financial or security claim is made without evidence.
+Define how FinIntel will be verified so that no financial or security claim is made without evidence.
 
 **In scope:** every feature listed in `docs/FEATURE_INVENTORY.md` — public site, auth/tenants/roles, accounting engine, billing, inventory, offline sync, reports, AI insights, documents/compliance, settings, backups/DR.
 

@@ -1,6 +1,6 @@
 #Requires -Version 5.1
 <#
-  ARTHIVIO local dev runner (no external dependencies).
+  FinIntel local dev runner (no external dependencies).
   Usage:
     .\dev.ps1            # seed if needed, run tests, start server on :8000
     .\dev.ps1 -Port 8010
@@ -35,10 +35,10 @@ if ($SeedOnly) { return }
 
 $env:PORT = "$Port"
 if ($Demo) {
-    $env:ARTHIVIO_DEMO_AUTOLOGIN = "1"
+    $env:FININTEL_DEMO_AUTOLOGIN = "1"
     Write-Host "Local demo login enabled: http://127.0.0.1:$Port/demo" -ForegroundColor Yellow
 } else {
-    Remove-Item Env:\ARTHIVIO_DEMO_AUTOLOGIN -ErrorAction SilentlyContinue
+    Remove-Item Env:\FININTEL_DEMO_AUTOLOGIN -ErrorAction SilentlyContinue
 }
-Write-Host "Starting ARTHIVIO on http://127.0.0.1:$Port" -ForegroundColor Green
+Write-Host "Starting FinIntel on http://127.0.0.1:$Port" -ForegroundColor Green
 & $python -m app.server

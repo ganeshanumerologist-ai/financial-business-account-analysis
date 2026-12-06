@@ -1,4 +1,4 @@
-# ARTHIVIO — Accounting Rules
+# FinIntel — Accounting Rules
 
 | Field | Value |
 |---|---|

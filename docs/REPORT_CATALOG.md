@@ -1,4 +1,4 @@
-# ARTHIVIO — Report Catalog
+# FinIntel — Report Catalog
 
 | Field | Value |
 |---|---|

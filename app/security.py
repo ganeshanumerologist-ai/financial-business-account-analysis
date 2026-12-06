@@ -360,7 +360,7 @@ def _clean_email(email: str) -> str:
 def invite_member(conn: sqlite3.Connection, tenant_id: str, email: str, full_name: str,
                   role: str, invited_by: str | None = None,
                   days: int = INVITE_DAYS) -> dict:
-    """Create a one-time invite link for a new or existing ARTHIVIO login."""
+    """Create a one-time invite link for a new or existing FinIntel login."""
     email = _clean_email(email)
     if role not in ROLE_PERMISSIONS or role == "owner":
         raise AuthError("BAD_ROLE", "Choose a valid non-owner role")

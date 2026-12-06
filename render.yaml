@@ -1,14 +1,14 @@
 services:
   - type: web
-    name: arthivio-demo
+    name: finintel-demo
     runtime: docker
     plan: free
     healthCheckPath: /health
     autoDeploy: true
     envVars:
-      - key: ARTHIVIO_HOST
+      - key: FININTEL_HOST
         value: 0.0.0.0
-      - key: ARTHIVIO_DB
-        value: /app/data/arthivio.db
-      - key: ARTHIVIO_DEMO_AUTOLOGIN
+      - key: FININTEL_DB
+        value: /app/data/finintel.db
+      - key: FININTEL_DEMO_AUTOLOGIN
         value: "0"

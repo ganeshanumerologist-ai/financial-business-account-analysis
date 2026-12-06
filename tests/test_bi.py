@@ -47,16 +47,16 @@ class PowerBiPackTest(unittest.TestCase):
         data = self.pack()
         with zipfile.ZipFile(io.BytesIO(data)) as zf:
             names = set(zf.namelist())
-            for expected in ("README.md", "manifest.json", "arthivio-analytics.json",
-                             "arthivio-metric-catalog.json", "fact_journal.csv",
+            for expected in ("README.md", "manifest.json", "finintel-analytics.json",
+                             "finintel-metric-catalog.json", "fact_journal.csv",
                              "fact_monthly.csv", "dim_account.csv", "dim_party.csv",
-                             "power-query/ArthivioAnalytics.m",
+                             "power-query/FinIntelAnalytics.m",
                              "powerbi/VISUAL_GUIDE.md",
-                             "powerbi/arthivio-theme.json",
+                             "powerbi/finintel-theme.json",
                              "powerbi/report-blueprint.json"):
                 self.assertIn(expected, names)
             manifest = json.loads(zf.read("manifest.json"))
-            self.assertEqual(manifest["pack"], "arthivio-powerbi-pack")
+            self.assertEqual(manifest["pack"], "finintel-powerbi-pack")
             self.assertEqual(manifest["schema_version"], "1.0")
             self.assertTrue(manifest["actuals_only"])
             self.assertEqual(manifest["source_money_unit"], "integer paise")
@@ -72,13 +72,13 @@ class PowerBiPackTest(unittest.TestCase):
             self.assertIn("Clustered column", guide)
             self.assertIn("Azure Maps", guide)
             self.assertIn("native-only", guide)
-            theme = json.loads(zf.read("powerbi/arthivio-theme.json"))
-            self.assertEqual(theme["name"], "ARTHIVIO Actuals")
+            theme = json.loads(zf.read("powerbi/finintel-theme.json"))
+            self.assertEqual(theme["name"], "FinIntel Actuals")
             self.assertTrue(theme["dataColors"])
             blueprint = json.loads(zf.read("powerbi/report-blueprint.json"))
             self.assertTrue(blueprint["actuals_only"])
             self.assertFalse(blueprint["forecast_included"])
-            self.assertEqual(blueprint["theme"], "powerbi/arthivio-theme.json")
+            self.assertEqual(blueprint["theme"], "powerbi/finintel-theme.json")
             visual_types = {v["type"] for page in blueprint["pages"]
                             for v in page["visuals"]}
             self.assertIn("clusteredColumnChart", visual_types)
@@ -101,7 +101,7 @@ class PowerBiPackTest(unittest.TestCase):
             self.assertEqual(sum(int(r["revenue_paise"]) for r in monthly), 100000)
             self.assertEqual(sum(int(r["expense_paise"]) for r in monthly), 40000)
             self.assertEqual(sum(int(r["profit_paise"]) for r in monthly), 60000)
-            overview = json.loads(zf.read("arthivio-analytics.json"))
+            overview = json.loads(zf.read("finintel-analytics.json"))
             self.assertEqual(overview["metrics"]["revenue_paise"], 100000)
             self.assertEqual(overview["metrics"]["expense_paise"], 40000)
             self.assertEqual(overview["metrics"]["net_profit_paise"], 60000)
@@ -114,7 +114,7 @@ class PowerBiPackTest(unittest.TestCase):
             journal = list(csv.DictReader(io.StringIO(
                 zf.read("fact_journal.csv").decode("utf-8"))))
             self.assertEqual(journal, [])
-            overview = json.loads(zf.read("arthivio-analytics.json"))
+            overview = json.loads(zf.read("finintel-analytics.json"))
             self.assertEqual(overview["metrics"]["revenue_paise"], 0)
 
     def test_invalid_date_and_filename(self):
@@ -122,7 +122,7 @@ class PowerBiPackTest(unittest.TestCase):
             bi.build_pack(self.conn, self.tenant, "bad", "2026-06-30")
         self.assertEqual(ctx.exception.code, "BAD_DATE")
         self.assertEqual(bi.filename(self.tenant, "2026-06-30"),
-                         "arthivio-powerbi-pack-bi-co-2026-06-30.zip")
+                         "finintel-powerbi-pack-bi-co-2026-06-30.zip")
 
 
 if __name__ == "__main__":

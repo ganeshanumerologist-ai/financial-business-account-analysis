@@ -62,10 +62,10 @@ STATE_NAMES = {
     "38": "Ladakh",
 }
 
-MAP_NAME = "arthivio-india"
+MAP_NAME = "finintel-india"
 MAP_URL = "/static/india_states.geojson"
 MAP_SOURCE_NOTE = (
-    "Offline India state map bundled with ARTHIVIO. State totals come from "
+    "Offline India state map bundled with FinIntel. State totals come from "
     "posted invoices by customer GST state code; blank or unmapped codes are "
     "listed below the chart."
 )
@@ -873,7 +873,7 @@ def gallery(conn: sqlite3.Connection, tenant, dfrom: str, dto: str,
     advanced.append({
         "id": "vis-r-python", "key": "r-python",
         "title": _t(lang, "R / Python script visuals"),
-        "note": _t(lang, "Native R and Python visuals need Power BI Desktop plus an R/Python runtime. ARTHIVIO does not execute scripts in this page."),
+        "note": _t(lang, "Native R and Python visuals need Power BI Desktop plus an R/Python runtime. FinIntel does not execute scripts in this page."),
         "kind": "status", "group": "advanced",
     })
     advanced.append({

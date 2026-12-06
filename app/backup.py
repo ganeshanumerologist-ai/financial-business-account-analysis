@@ -121,11 +121,11 @@ def create_backup(db_path: str, out_dir: str = "backups") -> dict:
         raise FileNotFoundError(f"database not found: {db_path}")
     os.makedirs(out_dir, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    path = os.path.abspath(os.path.join(out_dir, f"arthivio-{stamp}.db"))
+    path = os.path.abspath(os.path.join(out_dir, f"finintel-{stamp}.db"))
     n = 1
     while os.path.exists(path):
         n += 1
-        path = os.path.abspath(os.path.join(out_dir, f"arthivio-{stamp}-{n}.db"))
+        path = os.path.abspath(os.path.join(out_dir, f"finintel-{stamp}-{n}.db"))
     tmp = path + ".tmp"
 
     src = sqlite3.connect(db_path)

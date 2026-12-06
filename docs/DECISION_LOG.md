@@ -1,4 +1,4 @@
-﻿# ARTHIVIO — Decision Log
+﻿# FinIntel — Decision Log
 
 Append-only. New decisions get a new ID; superseded ones are marked, never deleted.
 
@@ -230,7 +230,7 @@ No code will be written before this answer.
 The GST portal's GSTR-1 JSON schema changes and requires supplier credentials. Building an
 "upload" claim without portal verification would violate the no-unverified-claims rule.
 Therefore the product produces a sectioned CSV and a documented JSON
-(`arthivio-gstr1-working-v1`) with B2B, B2C small, HSN and credit-note data, exact INR decimal
+(`finintel-gstr1-working-v1`) with B2B, B2C small, HSN and credit-note data, exact INR decimal
 strings, warnings and an explicit note that it is not a filed return. Portal upload, GSTR-3B
 and the official schema remain future work.
 
@@ -294,10 +294,10 @@ than hiding or auto-correcting it.
 
 **Date:** 2026-10-25. **Status:** accepted for Build 0.6.
 
-ARTHIVIO does not send email in this build. An owner/admin creates an invite and receives a
+FinIntel does not send email in this build. An owner/admin creates an invite and receives a
 one-time link; only the SHA-256 hash of the bearer token is stored. Invites expire after seven
 days and are revoked when a newer invite is created for the same business/email. A new email sets
-its own password (minimum 12 characters); an email that already has an ARTHIVIO login must enter
+its own password (minimum 12 characters); an email that already has an FinIntel login must enter
 its current password and is not silently merged. The owner role cannot be assigned or changed
 through the UI, self role/status changes are blocked, and suspending or removing a member revokes
 that member's sessions immediately. Existing users can belong to multiple businesses and switch
@@ -311,7 +311,7 @@ transfer and per-permission editing are deliberately not implemented yet.
 A statement share is scoped to one business, one customer or vendor, and an explicit date range.
 The link contains a random bearer token; only its SHA-256 hash is stored, and the token is shown
 once at creation. Links expire after 7, 30 or 90 days, can be revoked immediately, and can be
-viewed without an ARTHIVIO login. The public page is a print-ready A4 statement with
+viewed without an FinIntel login. The public page is a print-ready A4 statement with
 `noindex, nofollow` and `Cache-Control: no-store`; it exposes no internal document IDs, other
 parties, ledger accounts or business settings. View counts are recorded. The link grants only
 that one statement, not access to the business. The public page accepts
@@ -363,7 +363,7 @@ Signed-in `/` remains the existing dashboard, so the change does not replace the
 surface.
 
 A no-signin link was requested for demoing. Instead of weakening login globally, `/demo` is
-opt-in via `ARTHIVIO_DEMO_AUTOLOGIN=1`, checks the peer address is loopback, creates a normal
+opt-in via `FININTEL_DEMO_AUTOLOGIN=1`, checks the peer address is loopback, creates a normal
 session for the demo owner, and writes `auth.demo_login` to the audit log. With the flag off or a
 remote peer, the route returns 404. `dev.ps1 -Demo` sets the flag for local use; normal runs remove
 it. This keeps the public repository and any network-bound run on the authenticated path.
@@ -427,7 +427,7 @@ explicitly said the product should not be copied as-is. The useful lesson is the
 - every report sits under one Reports heading;
 - masters and settings stay out of the daily posting flow.
 
-ARTHIVIO keeps its own Tally-style grouped top menu and ivory/emerald/gold workspace. It does not
+FinIntel keeps its own Tally-style grouped top menu and ivory/emerald/gold workspace. It does not
 copy Zoho's visual design, student-edition branding or dashboard metrics. The information
 architecture follows the workflow above, with the Ledger hub as the chart-of-accounts entry point
 and Cash/Bank/Journal entries kept separate.
@@ -679,7 +679,7 @@ open. Phase A therefore uses only the existing standard library and SQLite:
   forecasts and is not counted as one of the 66 catalogued reports yet.
 - No AI, `.xlsx`, Power BI writer, external provider or paid service is added. Those phases remain
   blocked on owner decisions AN-D1 to AN-D4 and dependency approval AN-D3.
-- The server keeps its loopback default. `ARTHIVIO_HOST=0.0.0.0` is an explicit opt-in for trusted
+- The server keeps its loopback default. `FININTEL_HOST=0.0.0.0` is an explicit opt-in for trusted
   LAN/phone access; the local demo must not be exposed to an untrusted network.
 
 This decision is intentionally reversible: the views and API can be extended without changing
@@ -697,7 +697,7 @@ deterministic accounting engine:
 - `openpyxl==3.1.5` is the only new Python runtime dependency. It is used both to build the real
   `.xlsx` actuals workbook and to convert an uploaded `.xlsx` file to neutral CSV before the existing
   opening-balance, bank-statement and GSTR-2B validators run. Uploads are capped at 8 MB and 50,000
-  non-empty rows; formulas use cached values only and are never evaluated by ARTHIVIO.
+  non-empty rows; formulas use cached values only and are never evaluated by FinIntel.
 - Apache ECharts 5.5.1 is vendored at `app/static/echarts.min.js` under its Apache-2.0 notice and
   served locally. There is no runtime CDN call and no chart data is fabricated; the chart consumes
   the same deterministic monthly actuals series as the fallback table.
@@ -748,13 +748,13 @@ The owner asked how they would know if the software stopped or made a mistake du
 check. A silent browser reset is not acceptable for an accounting trial.
 
 - Unhandled GET/POST exceptions now produce a friendly 500 page with a unique `ERR-XXXXXXXXXX` ID
-  and an `X-Error-ID` response header. The full traceback is written to `logs/arthivio.log` with the
+  and an `X-Error-ID` response header. The full traceback is written to `logs/finintel.log` with the
   same ID. The user can report the ID without exposing the whole stack trace.
 - `Settings > Controls > System Check` is a read-only page: SQLite quick check, foreign-key check,
   journal balance, latest verified backup, disk space, server uptime, log path and the last 20 log
   lines. It never writes to the books.
 - `/health` remains the simple liveness endpoint for Render or a free uptime monitor.
-- The trial runs on a separate synthetic database (`data/arthivio-trial.db`) through a temporary
+- The trial runs on a separate synthetic database (`data/finintel-trial.db`) through a temporary
   Cloudflare quick tunnel. This is a checking aid only: the URL changes when the tunnel restarts and
   there is no uptime guarantee.
 - No watchdog, Windows installer, Task Scheduler auto-start, UPS integration, permanent hosting or
@@ -775,14 +775,14 @@ seeder, so the offline package would have been unusable.
   its default chart of accounts and the first owner membership in one `BEGIN IMMEDIATE`
   transaction. The empty check is repeated inside the transaction.
 - Setup is local-only by default. A remote first-run request receives a 403 unless the operator
-  explicitly sets `ARTHIVIO_ALLOW_REMOTE_SETUP=1`; that flag is intended to be removed immediately
+  explicitly sets `FININTEL_ALLOW_REMOTE_SETUP=1`; that flag is intended to be removed immediately
   after owner creation. A setup CSRF cookie and hidden token protect the POST.
 - The setup page closes permanently after the first owner. It cannot be used to create a second
   tenant or take over an existing installation.
 - The offline package uses the official Python 3.14.6 embeddable runtime, `openpyxl` 3.1.5 and
   local SQLite. It does not need Python, Node, Docker, a database server or internet on the target
   machine. The build script verifies the embedded import before reporting success.
-- Data, backups and logs stay inside the package folder. `Backup ARTHIVIO.bat` creates a verified
+- Data, backups and logs stay inside the package folder. `Backup FinIntel.bat` creates a verified
   backup and copies it to an external drive, compares SHA-256, and re-verifies the copy read-only.
   There is no one-click destructive restore.
 - Autostart is opt-in through desktop and Windows Startup shortcuts; it is not a Windows service
@@ -980,13 +980,13 @@ The free Render blueprint is a synthetic demo. The paid blueprint must not put d
 persistent production database, because the owner would then have to distinguish real entries from
 synthetic opening data.
 
-- The container now seeds demo books only when `ARTHIVIO_SEED_DEMO` is not `0`. The free blueprint
+- The container now seeds demo books only when `FININTEL_SEED_DEMO` is not `0`. The free blueprint
   leaves it at the default (`1`); `render.paid.yaml` sets it to `0`.
-- `render.paid.yaml` sets `ARTHIVIO_ALLOW_REMOTE_SETUP=1` for the first boot. With an empty database,
+- `render.paid.yaml` sets `FININTEL_ALLOW_REMOTE_SETUP=1` for the first boot. With an empty database,
   the public URL redirects to `/setup`, where the real owner creates the first business and password.
 - Once an owner exists, `security.first_run()` is false and `/setup` redirects to `/login`; the flag
   no longer creates a setup path. The operator should still remove it after onboarding.
-- The paid deployment keeps SQLite on the Render disk at `/var/data/arthivio.db`; this decision does
+- The paid deployment keeps SQLite on the Render disk at `/var/data/finintel.db`; this decision does
   not add a database server, schema change or second ledger.
 
 ## D-046 - Build 0.18 adds audit-safe draft sales invoices and R-204
@@ -1091,7 +1091,7 @@ these changes the accounting engine or the schema.
   `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`,
   `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`.
 - HSTS is sent only when the request arrives with `X-Forwarded-Proto: https` or the operator sets
-  `ARTHIVIO_SECURE_COOKIES=1`. Plain local HTTP does not get HSTS, so local login keeps working.
+  `FININTEL_SECURE_COOKIES=1`. Plain local HTTP does not get HSTS, so local login keeps working.
 - Session, first-run setup and theme cookies gain `Secure` behind HTTPS. `HttpOnly` and
   `SameSite=Lax` remain.
 - `scripts/restore_drill.py` takes an online backup, verifies it, copies it to a scratch database,
@@ -1178,7 +1178,7 @@ visual guide for rebuilding the same pages in Power BI Desktop.
 - Empty periods keep every visual type visible with an explicit empty card. No
   chart draws a zero, a forecast or a smoothed point.
 - The Power BI pack remains a static import ZIP. `powerbi/VISUAL_GUIDE.md`,
-  `powerbi/arthivio-theme.json` and `powerbi/report-blueprint.json` are build
+  `powerbi/finintel-theme.json` and `powerbi/report-blueprint.json` are build
   aids, not a generated `.pbix`, Service dataset, RLS model or scheduled refresh.
 - The same slice translates the trial balance, profit and loss, balance sheet and
   cash-flow screens, the credit/debit-note lists, customer/vendor statements and
@@ -1191,3 +1191,58 @@ visual guide for rebuilding the same pages in Power BI Desktop.
   labelled, because a native Hindi words conversion is not implemented.
 - The full suite passes **359 tests, OK**, 49.127 s, Python 3.14.6, Windows,
   recorded in `docs/TEST_RESULTS.md` section 49.
+
+## D-053 - Public landing page uses honest claims and stable SEO metadata
+
+**Date:** 2026-11-13. **Status:** accepted for Build 0.26 hotfix 9.
+
+The public page is a demo entry point, not a production marketing claim. It must not publish
+customer counts, uptime, security grades or support coverage that have not been measured.
+
+- Removed `50,000+*`, `120+*`, `99.99%*`, `Trusted by Businesses Worldwide`,
+  `100% Data Accuracy`, `Bank-level security` and `24/7 support` from both the
+  server-rendered landing page and the static Firebase page.
+- Replaced them with verifiable statements: double-entry journals and audit trail,
+  offline Windows edition, tenant isolation, GST working papers (not filed returns)
+  and synthetic demo data.
+- Added canonical URL, Open Graph and Twitter metadata, `SoftwareApplication`
+  JSON-LD, the uploaded FinIntel PNG logo and icons, web manifest, `robots.txt`,
+  `sitemap.xml`, a `404.html` and a 1200x630 social image.
+- Added `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
+  `Permissions-Policy`, HSTS and CSP headers to Firebase Hosting.
+- The static landing page now uses the stable `/app` entry for all 16 CTAs.
+  Only `firebase-public/app/index.html` contains the current Cloudflare quick-tunnel
+  base URL, in one line documented for update. This removes 12 duplicated tunnel
+  links from the public page.
+- The `/app` redirect is `noindex,nofollow`, preserves `?theme=` queries for the
+  landing-page colour previews and keeps a no-JavaScript fallback link.
+- The public page remains a demo with synthetic data. It does not claim production
+  uptime, and the quick tunnel still depends on this PC staying online.
+- Full suite: **360 tests, OK**, 50.311 s, Python 3.14.6, Windows, recorded in
+  `docs/TEST_RESULTS.md` section 50.
+
+## D-054 - Product renamed from ARTHIVIO to FinIntel
+
+**Date:** 2026-11-13. **Status:** accepted for Build 0.26 hotfix 9.
+
+The owner supplied the FinIntel logo and asked for the product name to be
+replaced everywhere. The rename is a branding change, not a new accounting
+version, so `APP_VERSION` stays `0.26`.
+
+- All user-visible branding now says **FinIntel**: page titles, app topbar,
+  login/setup pages, public landing page, print headers, server header,
+  documentation, installer text, shortcuts, package names and artifact names.
+- The uploaded logo is preserved as the source image. The app uses the cropped
+  mark in the topbar and the full logo on the login and setup pages. The public
+  site uses the mark, 192/512 PNG icons, an `.ico` favicon and a regenerated
+  1200x630 social image.
+- Internal compatibility is deliberate. `FININTEL_*` environment variables are
+  read first, then the legacy `ARTHIVIO_*` names. A new `data/finintel.db` is
+  preferred, but an existing `data/arthivio.db` is still opened when the new file
+  is absent. The offline launcher copies an old database to the new name without
+  deleting the original.
+- The live demo database was copied with SQLite's backup API, then its tenant
+  name/slug and user email domain were updated to FinIntel. Passwords and user
+  IDs did not change, so existing sessions and tester access survive.
+- The developer credit remains blank until the owner supplies the exact name.
+- Full suite: **360 tests, OK**, 51.452 s, Python 3.14.6, Windows.

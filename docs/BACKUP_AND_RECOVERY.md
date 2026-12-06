@@ -1,4 +1,4 @@
-# ARTHIVIO — Backup and Recovery
+# FinIntel — Backup and Recovery
 
 | Field | Value |
 |---|---|
@@ -44,7 +44,7 @@ Phase 1 runs on one machine. That means **no true disaster recovery** yet — a 
 
 1. Acquire a DB lock/short transaction and run:
    ```sql
-   VACUUM INTO 'backups/arthivio-YYYYMMDD-HHMMSS.db';
+   VACUUM INTO 'backups/finintel-YYYYMMDD-HHMMSS.db';
    ```
 2. Compute SHA-256 and size; write a row to `backup_run` (`status=running` → `success`).
 3. Copy to a second local folder with restricted permissions (`backups/` is git-ignored).
@@ -95,7 +95,7 @@ Encryption key loss = permanent data loss. Two independent copies of the key, st
 |---|---|---|---|---|---|---|---|---|---|
 | _(to be filled by the first Phase 1 drill)_ | | | | | | | | | |
 
-Until this table has at least one **PASS** row, ARTHIVIO has **no verified recovery capability**.
+Until this table has at least one **PASS** row, FinIntel has **no verified recovery capability**.
 
 ---
 
@@ -155,4 +155,4 @@ Until this table has at least one **PASS** row, ARTHIVIO has **no verified recov
 | Off-site protection | ❌ None |
 | Encryption | ❌ Not implemented |
 
-**Therefore: ARTHIVIO currently has no recovery capability at all.** This table is the honest baseline, and it must be updated with evidence — not promises — as Phase 1 progresses.
+**Therefore: FinIntel currently has no recovery capability at all.** This table is the honest baseline, and it must be updated with evidence — not promises — as Phase 1 progresses.

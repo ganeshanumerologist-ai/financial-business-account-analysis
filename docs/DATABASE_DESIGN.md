@@ -1,4 +1,4 @@
-# ARTHIVIO — Database Design
+# FinIntel — Database Design
 
 | Field | Value |
 |---|---|
@@ -418,7 +418,7 @@ tenant isolation on their own. Reports and metrics continue to use integer paise
 deterministic accounting functions. No view is treated as an authoritative source separate from the
 posted journal.
 
-The schema also supports the optional `ARTHIVIO_HOST` server binding (default `127.0.0.1`). This is
+The schema also supports the optional `FININTEL_HOST` server binding (default `127.0.0.1`). This is
 a process setting, not a database change.
 
 

@@ -5,28 +5,27 @@ demo books are exactly as valid as any user's books.
 """
 from __future__ import annotations
 
-import os
 import sqlite3
 
 from . import accounting as acct
-from . import db, security
+from . import db, env, security
 
-DEMO_EMAIL = "owner@arthivio.test"
-DEMO_ADMIN_EMAIL = "admin@arthivio.test"
-DEMO_PASSWORD = os.environ.get("ARTHIVIO_DEMO_PASSWORD", "ArthivioDemo!2026")
+DEMO_EMAIL = "owner@finintel.test"
+DEMO_ADMIN_EMAIL = "admin@finintel.test"
+DEMO_PASSWORD = env.get("DEMO_PASSWORD", "FinIntelDemo!2026") or "FinIntelDemo!2026"
 
 
 def seed_demo(conn: sqlite3.Connection) -> dict | None:
     """Create a demo tenant once. Returns summary or None if already seeded."""
-    if conn.execute("SELECT 1 FROM tenant WHERE slug='arthivio-demo'").fetchone():
+    if conn.execute("SELECT 1 FROM tenant WHERE slug='finintel-demo'").fetchone():
         return None
 
-    tenant_id = db.create_tenant(conn, "Arthivio Demo Trading", "arthivio-demo", state_code="27")
+    tenant_id = db.create_tenant(conn, "FinIntel Demo Trading", "finintel-demo", state_code="27")
     conn.execute(
         "UPDATE tenant SET gstin=?, address=?, city=?, state_name=?, pincode=?, phone=?, email=?,"
         " bank_name=?, bank_account=?, bank_ifsc=?, invoice_terms=? WHERE id=?",
         ("27AABCS1429B1Z1", "12, Laxmi Industrial Estate, Andheri West", "Mumbai", "Maharashtra",
-         "400053", "+91 22 4890 1200", "accounts@arthivio.test", "HDFC Bank",
+         "400053", "+91 22 4890 1200", "accounts@finintel.test", "HDFC Bank",
          "50200012345678", "HDFC0001234",
          "Payment due within 15 days. Interest @18% p.a. on overdue amounts.", tenant_id))
 

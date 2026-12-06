@@ -1,4 +1,4 @@
-"""ARTHIVIO web app — stdlib HTTP server, server-rendered, no external deps."""
+"""FinIntel web app — stdlib HTTP server, server-rendered, no external deps."""
 from __future__ import annotations
 
 import csv
@@ -25,7 +25,7 @@ from . import bi as bi_mod
 from . import budgeting as budget_mod
 from . import charting
 from . import dashboards as dashboards_mod
-from . import db, diagnostics, drafts as drafts_mod, money, security
+from . import db, diagnostics, drafts as drafts_mod, env, money, security
 from . import excel as excel_mod
 from . import gstr2b as gstr2b_mod
 from . import i18n
@@ -38,12 +38,24 @@ from . import visuals as visuals_mod
 from . import xlsx_import as xlsx_mod
 
 APP_VERSION = "0.26"
-DB_PATH = os.environ.get("ARTHIVIO_DB", os.path.join("data", "arthivio.db"))
-BACKUP_DIR = os.environ.get("ARTHIVIO_BACKUP_DIR", "backups")
+APP_NAME = "FinIntel"
+BRAND_TAGLINE = "Financial Business Account Data Analysis Software"
+
+
+def _default_db_path() -> str:
+    """Prefer the FinIntel database, but keep reading an upgraded ARTHIVIO one."""
+    current = os.path.join("data", "finintel.db")
+    legacy = os.path.join("data", "arthivio.db")
+    if not os.path.exists(current) and os.path.exists(legacy):
+        return legacy
+    return current
+
+
+DB_PATH = env.get("DB", _default_db_path()) or _default_db_path()
+BACKUP_DIR = env.get("BACKUP_DIR", "backups") or "backups"
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
-APP_NAME = "ARTHIVIO"
-DEMO_AUTOLOGIN = os.environ.get("ARTHIVIO_DEMO_AUTOLOGIN") == "1"
-DEMO_EMAIL = os.environ.get("ARTHIVIO_DEMO_EMAIL", "owner@arthivio.test")
+DEMO_AUTOLOGIN = env.get("DEMO_AUTOLOGIN") == "1"
+DEMO_EMAIL = env.get("DEMO_EMAIL", "owner@finintel.test") or "owner@finintel.test"
 
 DEFAULT_THEME = "ocean"
 MAX_POST_BYTES = 10 * 1024 * 1024
@@ -169,7 +181,9 @@ h1{font-size:26px} h2{font-size:19px} h3{font-size:15px}
 .topbar-inner{max-width:1600px;margin:0 auto;padding:0 22px;min-height:64px;display:flex;align-items:center;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;margin:0;flex:0 0 auto;color:var(--ink);text-decoration:none}
 .brand:hover{text-decoration:none;color:var(--primary)}
-.brand svg{flex:0 0 auto}
+.brand svg,.brand .brand-mark{flex:0 0 auto}
+.brand .brand-mark{width:34px;height:34px;object-fit:contain;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.10)}
+.brandline .brand-mark{width:40px;height:40px;object-fit:contain;border-radius:9px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.10)}
 .brand .name{font-size:19px;font-weight:700;letter-spacing:.06em}
 .brand .tag{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.02em;margin-top:2px}
 .mainnav{display:flex;align-items:stretch;gap:1px;flex:1;min-width:0}
@@ -324,6 +338,8 @@ label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margi
 .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
 .login{width:100%;max-width:410px}
 .brandline{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+.brandline-full{display:flex;justify-content:center;margin:0 0 18px}
+.brandline-full img{width:210px;max-width:100%;height:auto;display:block}
 .footer-note{color:var(--muted);font-size:12px;margin-top:26px}
 .empty{padding:26px;text-align:center;color:var(--muted);font-size:14px}
 @media (max-width:1180px){
@@ -391,19 +407,11 @@ th{background:var(--primary-pale);font-size:9.5px;letter-spacing:.06em;text-tran
 @media print{body{background:#fff}.toolbar,.warn{display:none}.sheet{box-shadow:none;margin:0;width:auto;min-height:0;padding:0}}
 """
 
-LOGO = """<svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true">
-<path d="M3 30 L13 5 L21 24 Z" fill="#22D3EE"/>
-<path d="M11 30 L19 9 L30 30 Z" fill="#3B82F6"/>
-<path d="M18 30 L24 18 L33 30 Z" fill="#A78BFA" opacity=".92"/>
-<path d="M6 30 L13 13 L18 30 Z" fill="#38BDF8" opacity=".48"/>
-</svg>"""
+LOGO = ('<img class="brand-mark" src="/static/finintel-mark.png" '
+        'width="34" height="34" alt="FinIntel logo">')
 
-LANDING_LOGO = """<svg width="38" height="38" viewBox="0 0 36 36" aria-hidden="true">
-<path d="M3 30 L13 5 L21 24 Z" fill="#22D3EE"/>
-<path d="M11 30 L19 9 L30 30 Z" fill="#2563EB"/>
-<path d="M18 30 L24 18 L33 30 Z" fill="#7C3AED" opacity=".92"/>
-<path d="M6 30 L13 13 L18 30 Z" fill="#0EA5E9" opacity=".48"/>
-</svg>"""
+LANDING_LOGO = ('<img class="brand-mark" src="/static/finintel-mark.png" '
+                'width="38" height="38" alt="FinIntel logo">')
 
 ICONS = {
     "dash": '<path d="M3 12h7V3H3v9zm0 9h7v-6H3v6zm9 0h9V12h-9v9zm0-18v6h9V3h-9z"/>',
@@ -781,12 +789,13 @@ def layout(title: str, body: str, active: str = "", user=None, tenant=None) -> s
                f'<button class="btn ghost small" type="submit">{esc(i18n.t(lang, "Sign out"))}</button></form></div>')
     return f"""<!doctype html><html lang="{lang}" data-theme="{theme}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/static/finintel.ico">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="ARTHIVIO private accounting workspace: double-entry books, GST working papers and financial statements.">
+<meta name="description" content="FinIntel private accounting workspace: double-entry books, GST working papers and financial statements.">
 <title>{esc(title_text)} · {APP_NAME}</title><style>{CSS}</style></head>
 <body><div class="shell">
 <header class="topbar"><div class="topbar-inner">
-  <a class="brand" href="/" aria-label="{esc(i18n.t(lang, "ARTHIVIO dashboard"))}">{LOGO}<div><span class="name">ARTHIVIO</span><span class="tag">{esc(i18n.t(lang, "Smarter Finance"))}</span></div></a>
+  <a class="brand" href="/" aria-label="{esc(i18n.t(lang, "FinIntel dashboard"))}">{LOGO}<div><span class="name">FinIntel</span><span class="tag">{esc(i18n.t(lang, "Smarter Finance"))}</span></div></a>
   <nav class="mainnav" aria-label="{esc(i18n.t(lang, "Main navigation"))}">{nav}</nav>
   {who}
 </div></header>
@@ -832,12 +841,12 @@ def login_page(error: str = "", theme: str = DEFAULT_THEME) -> str:
     err = f'<div class="err">{esc(error)}</div>' if error else ""
     return f"""<!doctype html><html lang="en" data-theme="{theme}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/static/finintel.ico">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Sign in to your private ARTHIVIO accounting workspace.">
+<meta name="description" content="Sign in to your private FinIntel accounting workspace.">
 <title>Sign in · {APP_NAME}</title>
 <style>{CSS}</style></head><body><div class="login-wrap"><div class="login">
-<div class="brandline">{LOGO}<div><div style="font-weight:700;letter-spacing:.06em">ARTHIVIO</div>
-<div class="small muted">Smarter Finance. Stronger Business.</div></div></div>
+<div class="brandline-full"><img src="/static/finintel-logo.png" alt="FinIntel" width="210"></div>
 <div class="card pad">
 <h2 style="margin-bottom:16px">Sign in</h2>{err}
 <form method="post" action="/login">
@@ -858,12 +867,12 @@ def setup_page(csrf_token: str, error: str = "", values: dict | None = None,
     state = values.get("state_code") or "27"
     return f"""<!doctype html><html lang="en" data-theme="{theme}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/static/finintel.ico">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Create the first ARTHIVIO owner account for this installation.">
+<meta name="description" content="Create the first FinIntel owner account for this installation.">
 <title>Create your business &middot; {APP_NAME}</title>
 <style>{CSS}</style></head><body><div class="login-wrap"><div class="login" style="max-width:640px">
-<div class="brandline">{LOGO}<div><div style="font-weight:700;letter-spacing:.06em">ARTHIVIO</div>
-<div class="small muted">Smarter Finance. Stronger Business.</div></div></div>
+<div class="brandline-full"><img src="/static/finintel-logo.png" alt="FinIntel" width="210"></div>
 <div class="card pad">
 <div class="badge ok" style="margin-bottom:10px">First run</div>
 <h2 style="margin-bottom:6px">Create your business</h2>
@@ -902,7 +911,7 @@ becomes the owner of this business and its books. Setup closes after this step.<
 </form>
 <p class="small muted" style="margin:14px 0 0">Already set up? <a href="/login">Sign in</a>.</p>
 </div>
-<p class="footer-note">Use a password you do not reuse anywhere else. ARTHIVIO stores only a
+<p class="footer-note">Use a password you do not reuse anywhere else. FinIntel stores only a
 scrypt hash. Nothing is sent to a third party during setup.</p>
 </div></div></body></html>"""
 
@@ -912,19 +921,19 @@ def setup_blocked_page() -> str:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Setup unavailable &middot; {APP_NAME}</title>
 <style>{CSS}</style></head><body><div class="login-wrap"><div class="login">
-<div class="brandline">{LOGO}<div><div style="font-weight:700;letter-spacing:.06em">ARTHIVIO</div>
+<div class="brandline">{LOGO}<div><div style="font-weight:700;letter-spacing:.06em">FinIntel</div>
 <div class="small muted">Smarter Finance. Stronger Business.</div></div></div>
 <div class="card pad"><div class="err">First-run setup is disabled for remote connections.</div>
-<p class="small muted">Open ARTHIVIO on the computer that is running the server (for example
+<p class="small muted">Open FinIntel on the computer that is running the server (for example
 <code>http://127.0.0.1:8000/setup</code>) and create the owner there. This prevents an exposed
 server from being claimed by an unknown visitor before you finish setup.</p>
 <p class="small muted" style="margin-bottom:0">For a managed deployment, the operator can set
-<code>ARTHIVIO_ALLOW_REMOTE_SETUP=1</code> for the first run, then remove it.</p>
+<code>FININTEL_ALLOW_REMOTE_SETUP=1</code> for the first run, then remove it.</p>
 </div></div></div></body></html>"""
 
 
 def error_page(error_id: str) -> str:
-    """Friendly 500 page. The matching traceback is in logs/arthivio.log."""
+    """Friendly 500 page. The matching traceback is in logs/finintel.log."""
     body = f"""
 <div class="card pad">
   <div class="err" style="margin-bottom:12px">Something went wrong while processing this request.</div>
@@ -938,7 +947,7 @@ def error_page(error_id: str) -> str:
 <div class="card pad sect">
   <h2 style="margin-bottom:8px">If it keeps happening</h2>
   <p class="small muted" style="margin:0">Open <b>Settings &rarr; System Check</b> to see database,
-  backup and recent-error health. The server log is <code>logs/arthivio.log</code>.</p>
+  backup and recent-error health. The server log is <code>logs/finintel.log</code>.</p>
 </div>"""
     return layout("Something went wrong", body)
 
@@ -1005,7 +1014,7 @@ html,body{margin:0;padding:0}
 .lp-nav-inner{max-width:1400px;margin:auto;padding:0 28px;height:74px;display:flex;align-items:center;gap:18px}
 .lp-brand{display:flex;align-items:center;gap:10px;color:#0B1F3A;flex:0 0 auto}
 .lp-brand .mark{width:39px;height:39px;display:grid;place-items:center}
-.lp-brand .mark svg{width:39px;height:39px}
+.lp-brand .mark svg,.lp-brand .mark img{width:39px;height:39px;object-fit:contain;border-radius:9px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.10)}
 .lp-name{display:block;font-size:20px;font-weight:800;letter-spacing:.10em;line-height:1;color:#0B1F3A}
 .lp-tag{display:block;font-size:9.5px;color:#64748B;margin-top:4px;letter-spacing:.02em}
 .lp-menu{display:flex;align-items:center;gap:19px;margin-left:16px}
@@ -1075,7 +1084,7 @@ html,body{margin:0;padding:0}
 .pv-window{background:#fff;border:1px solid rgba(255,255,255,.55);border-radius:16px;box-shadow:0 34px 80px rgba(0,0,0,.38),0 2px 0 rgba(255,255,255,.6) inset;overflow:hidden;color:#0B1F3A;transform:rotate(-.25deg)}
 .pv-top{height:50px;display:flex;align-items:center;gap:9px;padding:0 12px;background:#FBFDFF;border-bottom:1px solid #E6EDF7}
 .pv-brand{display:flex;align-items:center;gap:5px;font-size:8.5px;font-weight:800;letter-spacing:.08em;color:#1D4ED8;white-space:nowrap}
-.pv-brand svg{width:19px;height:19px}
+.pv-brand svg,.pv-brand img{width:19px;height:19px;object-fit:contain;border-radius:4px;background:#fff}
 .pv-search{flex:1;max-width:170px;height:24px;border-radius:999px;background:#EFF6FF;color:#64748B;font-size:8px;display:flex;align-items:center;gap:4px;padding:0 8px;margin-left:5px;white-space:nowrap}
 .pv-search .lp-ico{width:10px;height:10px}
 .pv-top-icons{display:flex;align-items:center;gap:8px;color:#64748B;margin-left:auto}
@@ -1246,6 +1255,33 @@ LANDING_JS = """
 (function(){var d=document.querySelector('details.lp-theme');if(!d)return;document.addEventListener('click',function(e){if(d.open&&!d.contains(e.target))d.open=false;});document.addEventListener('keydown',function(e){if(e.key==='Escape')d.open=false;});})();
 """
 
+LANDING_URL = "https://financial-business-accounting.web.app/"
+LANDING_OG_IMAGE = LANDING_URL + "og-image.jpg"
+LANDING_JSONLD = json.dumps({
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "FinIntel",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "description": (
+        "Offline-first double-entry accounting, GST working papers, inventory "
+        "and reporting for Indian SMEs. This public site is a demo prototype "
+        "with synthetic data."
+    ),
+    "url": LANDING_URL,
+    "image": LANDING_OG_IMAGE,
+    "isAccessibleForFree": True,
+    "publisher": {"@type": "Organization", "name": "FinIntel"},
+    "featureList": [
+        "Double-entry accounting",
+        "Invoices, bills and party statements",
+        "GST working papers",
+        "Inventory and stock reports",
+        "English and Hindi interface",
+        "Offline Windows edition",
+    ],
+}, ensure_ascii=False)
+
 
 def landing_page(theme: str = DEFAULT_THEME) -> str:
     theme = theme if theme in LANDING_THEMES else DEFAULT_THEME
@@ -1273,12 +1309,12 @@ def landing_page(theme: str = DEFAULT_THEME) -> str:
         f'<article class="lp-feature"><div class="lp-fi {tone}">{l_icon(ico)}</div>'
         f'<div><h3>{title}</h3><p>{copy}</p></div></article>'
         for ico, tone, title, copy in (
-            ("calc", "blue", "Accounting &amp; Finance", "Smart. Accurate. Compliant."),
-            ("cart", "violet", "Sales &amp; POS", "Fast. Flexible. Everywhere."),
-            ("box", "green", "Inventory &amp; Warehouse", "Track. Manage. Optimize."),
-            ("chart", "amber", "Business Analytics", "Data to Decisions."),
-            ("spark", "violet", "AI Insights", "Smarter Decisions."),
-            ("building", "green", "Multi-Company", "Grow Without Limits."),
+            ("calc", "blue", "Accounting &amp; Finance", "Double-entry journals and an audit trail."),
+            ("cart", "violet", "Sales &amp; Receivables", "Invoices, receipts and party statements."),
+            ("box", "green", "Inventory &amp; Warehouse", "Stock, batches and movement reports."),
+            ("chart", "amber", "Business Analytics", "Posted actuals, not forecasts."),
+            ("spark", "violet", "Grounded Insights", "Rule-based checks over posted data."),
+            ("building", "green", "Multi-Company", "Role-based access and tenant isolation."),
         )
     )
 
@@ -1286,18 +1322,18 @@ def landing_page(theme: str = DEFAULT_THEME) -> str:
         f'<article class="lp-why-card"><div class="lp-fi {tone}">{l_icon(ico)}</div>'
         f'<h3>{title}</h3><p>{copy}</p></article>'
         for ico, tone, title, copy in (
-            ("shield", "green", "100% Data Accuracy", "Your data is always accurate, secure and up to date."),
-            ("cloud", "blue", "Offline &amp; Online", "Work anytime, anywhere — online or offline."),
-            ("lock", "green", "Advanced Security", "Bank-level security to keep your business data safe."),
-            ("headset", "blue", "Global Support", "24/7 support in multiple languages, wherever you are."),
-            ("trend", "green", "Scalable for Growth", "From startup to enterprise, we grow with you."),
+            ("shield", "green", "Balanced by design", "Double-entry journals, trial balance and an audit trail."),
+            ("cloud", "blue", "Offline-first", "The Windows edition runs without internet, Python or a database server."),
+            ("lock", "green", "Tenant isolation", "Separate business data, role-based access and CSRF-protected forms."),
+            ("headset", "blue", "GST working papers", "Invoice, GSTR-1 and GSTR-3B working views and Excel exports; not filed returns."),
+            ("trend", "green", "Demo data only", "Synthetic sample data. Do not enter real customer or bank data."),
         )
     )
 
     preview = f"""
-<div class="pv-window" aria-label="Illustrative ARTHIVIO dashboard preview">
+<div class="pv-window" aria-label="Illustrative FinIntel dashboard preview">
   <div class="pv-top">
-    <div class="pv-brand">{LANDING_LOGO}<span>ARTHIVIO</span></div>
+    <div class="pv-brand">{LANDING_LOGO}<span>FinIntel</span></div>
     <div class="pv-search">{l_icon("search")}<span>Search anything...</span></div>
     <div class="pv-top-icons">{l_icon("bell")}{l_icon("globe")}</div>
     <div class="pv-company"><span class="avatar">GT</span><span>Global Tech<br>Solutions</span></div>
@@ -1312,7 +1348,7 @@ def landing_page(theme: str = DEFAULT_THEME) -> str:
       <div class="pv-side-item">{l_icon("bank")} Banking</div>
       <div class="pv-side-item">{l_icon("chart")} Reports</div>
       <div class="pv-side-item">{l_icon("chart")} Business Analytics</div>
-      <div class="pv-side-item">{l_icon("spark")} AI Insights</div>
+      <div class="pv-side-item">{l_icon("spark")} Grounded Insights</div>
       <div class="pv-side-item">{l_icon("gear")} Settings</div>
     </div>
     <div class="pv-main">
@@ -1441,15 +1477,33 @@ def landing_page(theme: str = DEFAULT_THEME) -> str:
 
     return f"""<!doctype html><html lang="en" data-theme="{theme}" style="{landing_theme_style(theme)}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/static/finintel.ico">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0B1F3A">
-<meta name="description" content="ARTHIVIO brings together accounting, finance, inventory, analytics and AI in one powerful platform for businesses of every size.">
-<title>ARTHIVIO · Smarter Finance. Stronger Business.</title>
+<meta name="application-name" content="FinIntel">
+<meta name="author" content="FinIntel">
+<meta name="description" content="FinIntel is an offline-first double-entry accounting, GST working-paper, inventory and reporting prototype for Indian SMEs. The public demo uses synthetic data.">
+<title>FinIntel · Smarter Finance. Stronger Business.</title>
+<link rel="canonical" href="{LANDING_URL}">
+<link rel="apple-touch-icon" href="/static/finintel-icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FinIntel">
+<meta property="og:title" content="FinIntel · Smarter Finance. Stronger Business.">
+<meta property="og:description" content="Offline-first double-entry accounting, GST working papers, inventory and reporting for Indian SMEs. Public demo uses synthetic data.">
+<meta property="og:url" content="{LANDING_URL}">
+<meta property="og:image" content="{LANDING_OG_IMAGE}">
+<meta property="og:image:alt" content="FinIntel logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FinIntel · Smarter Finance. Stronger Business.">
+<meta name="twitter:description" content="Offline-first double-entry accounting, GST working papers, inventory and reporting for Indian SMEs.">
+<meta name="twitter:image" content="{LANDING_OG_IMAGE}">
+<meta name="twitter:image:alt" content="FinIntel logo">
+<script type="application/ld+json">{LANDING_JSONLD}</script>
 <style>{LANDING_CSS}</style></head>
 <body class="lp-body"><div class="lp">
 <a class="lp-skip" href="#main">Skip to content</a>
 <header class="lp-nav"><div class="lp-nav-inner">
-  <a class="lp-brand" href="/"><span class="mark">{LANDING_LOGO}</span><span><span class="lp-name">ARTHIVIO</span><span class="lp-tag">Business, Seen Clearly.</span></span></a>
+  <a class="lp-brand" href="/"><span class="mark">{LANDING_LOGO}</span><span><span class="lp-name">FinIntel</span><span class="lp-tag">Business, Seen Clearly.</span></span></a>
   <nav class="lp-menu" aria-label="Main navigation">{nav_menu}</nav>
   <div class="lp-nav-actions">
     <details class="lp-theme">
@@ -1465,19 +1519,19 @@ def landing_page(theme: str = DEFAULT_THEME) -> str:
 
 <main id="main">
 <section class="lp-hero">
-  {hero_art}
+{hero_art}
   <div class="lp-hero-inner">
     <div class="lp-hero-copy">
-      <div class="lp-eyebrow"><span></span>GLOBAL BUSINESS MANAGEMENT PLATFORM</div>
+      <div class="lp-eyebrow"><span></span>OFFLINE-FIRST ACCOUNTING &amp; REPORTING</div>
       <h1>Smarter Finance.<em>Stronger Business.</em></h1>
-      <p>ARTHIVIO brings together accounting, finance, inventory, analytics and AI — in one powerful platform. Built for businesses of every size. Trusted worldwide.</p>
+      <p>FinIntel is a working prototype for double-entry accounting, GST working papers, inventory and reports. The Windows edition runs offline; the online demo is available only while its host is running.</p>
       <div class="lp-ctas">
-        <a class="lp-btn primary" href="{demo}">Get Started Free {l_icon("arrow")}</a>
-        <a class="lp-btn secondary" href="{demo}"><span class="play">{l_icon("play")}</span> Watch Demo</a>
+        <a class="lp-btn primary" href="{demo}">Open Demo {l_icon("arrow")}</a>
+        <a class="lp-btn secondary" href="{demo}"><span class="play">{l_icon("play")}</span> Sign In</a>
       </div>
       <div class="lp-trust">
-        <span><i>✓</i> Secure</span><span><i>✓</i> Scalable</span>
-        <span><i>✓</i> Multi-Language</span><span><i>✓</i> Global Ready</span>
+        <span><i>✓</i> Offline-first</span><span><i>✓</i> English + हिंदी</span>
+        <span><i>✓</i> Audit trail</span><span><i>✓</i> GST working papers</span>
       </div>
     </div>
     <div class="lp-preview" id="preview">{preview}</div>
@@ -1491,23 +1545,23 @@ def landing_page(theme: str = DEFAULT_THEME) -> str:
 <section class="lp-why" id="why"><div class="lp-wrap">
   <div class="lp-why-inner">
     <div class="lp-why-copy">
-      <span class="lp-kicker">WHY ARTHIVIO?</span>
-      <h2>Everything You Need to Run Your Business — <em>Smarter.</em></h2>
-      <p>From daily operations to strategic decisions, ARTHIVIO gives you the power of real-time data, advanced analytics and automation — all in one platform.</p>
-      <a class="lp-btn green" href="{demo}">Explore All Features {l_icon("arrow")}</a>
+      <span class="lp-kicker">WHY FinIntel?</span>
+      <h2>Accounting you can check, not <em>black-box totals.</em></h2>
+      <p>Every report starts from posted journals, invoices and bills. Actuals, estimates and forecasts stay separate, and GST outputs are working papers rather than filed returns.</p>
+      <a class="lp-btn green" href="{demo}">Explore the Demo {l_icon("arrow")}</a>
     </div>
     <div class="lp-why-grid">{why_cards}</div>
   </div>
 </div></section>
 
 <section class="lp-proof" id="trust"><div class="lp-wrap"><div class="lp-proof-grid">
-  <div class="lp-proof-intro">{l_icon("globe")}<div><b>Trusted by Businesses Worldwide</b><span>Retail · Manufacturing · Trading · Services · Healthcare · Education · and more...</span></div></div>
-  <div class="lp-proof-stat">{l_icon("users")}<div><b>50,000+*</b><span>Happy Businesses</span></div></div>
-  <div class="lp-proof-stat">{l_icon("globe")}<div><b>120+*</b><span>Countries</span></div></div>
-  <div class="lp-proof-stat">{l_icon("shield")}<div><b>99.99%*</b><span>Uptime</span></div></div>
-  <div class="lp-mission">{l_icon("trend")}<div><b>Your Growth.<br><em>Our Mission.</em></b></div></div>
+  <div class="lp-proof-intro">{l_icon("globe")}<div><b>Built for Indian SMEs</b><span>Trading · Services · Retail · Manufacturing · and more...</span></div></div>
+  <div class="lp-proof-stat">{l_icon("users")}<div><b>Double-entry</b><span>Journals and trial balance</span></div></div>
+  <div class="lp-proof-stat">{l_icon("globe")}<div><b>Offline</b><span>Windows edition</span></div></div>
+  <div class="lp-proof-stat">{l_icon("shield")}<div><b>GST</b><span>Working papers</span></div></div>
+  <div class="lp-mission">{l_icon("trend")}<div><b>Check the books.<br><em>Trust the numbers.</em></b></div></div>
 </div></div></section>
-<div class="lp-demo-note">Local prototype ? *illustrative marketing metrics, not verified production figures ? demo data is synthetic.</div>
+<div class="lp-demo-note">Local prototype · synthetic demo data · GST outputs are working aids, not filed returns · no production uptime claim.</div>
 </main>
 </div>
 <script>{LANDING_JS}</script>
@@ -1519,7 +1573,7 @@ def kpi(label: str, value: str, sub: str = "") -> str:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = f"ARTHIVIO/{APP_VERSION}"
+    server_version = f"FinIntel/{APP_VERSION}"
 
     # ---------------- plumbing ----------------
     def log_message(self, fmt, *args):  # quieter console
@@ -1543,7 +1597,7 @@ class Handler(BaseHTTPRequestHandler):
     def _demo_login(self, conn):
         """Local-only convenience login for the synthetic demo.
 
-        Disabled unless ARTHIVIO_DEMO_AUTOLOGIN=1 and the request comes from
+        Disabled unless FININTEL_DEMO_AUTOLOGIN=1 and the request comes from
         loopback. It never runs on a remotely reachable server.
         """
         if not DEMO_AUTOLOGIN:
@@ -1576,7 +1630,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _setup_allowed(self) -> bool:
         """First-run setup is local-only unless the operator explicitly opts in."""
-        return self._is_loopback() or os.environ.get("ARTHIVIO_ALLOW_REMOTE_SETUP") == "1"
+        return self._is_loopback() or env.get("ALLOW_REMOTE_SETUP") == "1"
 
     def _setup_cookie(self, token: str) -> str:
         return (f"setup_csrf={token}; HttpOnly; SameSite=Lax; Path=/; "
@@ -1658,7 +1712,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _is_https(self) -> bool:
         proto = (self.headers.get("X-Forwarded-Proto") or "").split(",")[0].strip().lower()
-        return proto == "https" or os.environ.get("ARTHIVIO_SECURE_COOKIES") == "1"
+        return proto == "https" or env.get("SECURE_COOKIES") == "1"
 
     def _cookie_secure(self) -> str:
         return "; Secure" if self._is_https() else ""
@@ -1711,6 +1765,12 @@ class Handler(BaseHTTPRequestHandler):
             "echarts.min.js": "application/javascript; charset=utf-8",
             "ECHARTS_NOTICE.txt": "text/plain; charset=utf-8",
             "india_states.geojson": "application/geo+json; charset=utf-8",
+            "finintel.ico": "image/x-icon",
+            "finintel-mark.png": "image/png",
+            "finintel-logo.png": "image/png",
+            "finintel-icon-64.png": "image/png",
+            "finintel-icon-192.png": "image/png",
+            "finintel-icon-512.png": "image/png",
         }
         content_type = allowed.get(name)
         if not content_type:
@@ -5321,7 +5381,7 @@ and prior entries remain comparable. You can correct the display name and profil
 <div class="card pad sect">
 <h2 style="margin-bottom:4px">Account classification</h2>
 <p class="small muted" style="margin:0 0 14px">Choose what this account is in your own books: Cash,
-Bank, Sundry Debtors, Sundry Creditors, Loan, Purchase, Sales, Suspense and so on. ARTHIVIO derives the
+Bank, Sundry Debtors, Sundry Creditors, Loan, Purchase, Sales, Suspense and so on. FinIntel derives the
 accounting type and normal debit/credit side from your choice.</p>
 <div class="row c3">
 <div class="field"><label>Ledger code</label><input name="code" maxlength="12" required value="{esc(code)}" placeholder="6050"></div>
@@ -9492,7 +9552,7 @@ journal, change a document or compute an authoritative total outside the account
     <span class="badge warn">{esc(i18n.t(lang, "Power BI Desktop only"))}</span></div>
   <p class="small muted">{esc(visual["note"])}</p>
   <p class="small muted" style="margin:0">{esc(i18n.t(
-      lang, "ARTHIVIO keeps the offline/self-hosted build free of an R, Python or Azure Maps runtime."))}</p>
+      lang, "FinIntel keeps the offline/self-hosted build free of an R, Python or Azure Maps runtime."))}</p>
 </div>"""
 
         sections = []
@@ -10234,7 +10294,7 @@ python scripts/restore_verify.py --backup backups/&lt;file&gt;.db</pre>
 </div>
 <div class="card"><table>
 <tbody>
-<tr><td>Application</td><td><b>ARTHIVIO {esc(snap["version"])}</b></td></tr>
+<tr><td>Application</td><td><b>FinIntel {esc(snap["version"])}</b></td></tr>
 <tr><td>Server uptime</td><td>{esc(uptime)}</td></tr>
 <tr><td>Python / platform</td><td>{esc(snap["python"])} &middot; {esc(snap["platform"])}</td></tr>
 <tr><td>Database file</td><td class="small"><code>{esc(snap["db_path"])}</code></td></tr>
@@ -10381,7 +10441,7 @@ python scripts/restore_verify.py --backup backups/&lt;file&gt;.db</pre>
 <div class="field"><label for="invite_role">Role</label><select id="invite_role" name="role">{role_options("readonly")}</select></div>
 <div class="field" style="display:flex;align-items:flex-end"><button class="btn" type="submit">Create invite link</button></div>
 </div>
-<p class="small muted" style="margin:0">ARTHIVIO does not send email in this build. The invite link is shown once after creation; copy it and share it securely. Existing ARTHIVIO users join with their current password.</p>
+<p class="small muted" style="margin:0">FinIntel does not send email in this build. The invite link is shown once after creation; copy it and share it securely. Existing FinIntel users join with their current password.</p>
 </form></div>"""
 
         body = f"""
@@ -10469,7 +10529,7 @@ journal entry and use <b>Edit</b> on the entry to correct it.</p>
 <a class="btn ghost" href="/users">Back to team</a>
 </div>
 </div>
-<div class="card pad small muted">If the email already had an ARTHIVIO login, the member will be asked for their current password. New users create a password of at least 12 characters. The link can be revoked from the Team page before it is used.</div>
+<div class="card pad small muted">If the email already had an FinIntel login, the member will be asked for their current password. New users create a password of at least 12 characters. The link can be revoked from the Team page before it is used.</div>
 """
         return layout("Invite created", body, "users", user, tenant)
 
@@ -10481,7 +10541,7 @@ journal entry and use <b>Edit</b> on the entry to correct it.</p>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Invite unavailable · {APP_NAME}</title><style>{CSS}</style></head>
 <body><div class="login-wrap"><div class="login card pad">
-<div class="brandline">{LOGO}<div><div style="font-weight:700;letter-spacing:.06em">ARTHIVIO</div>
+<div class="brandline">{LOGO}<div><div style="font-weight:700;letter-spacing:.06em">FinIntel</div>
 <div class="small muted">Team invitation</div></div></div>
 <div class="err">{esc(e.message)}</div>
 <p class="small muted">Ask the business owner for a fresh invite link.</p>
@@ -10490,12 +10550,12 @@ journal entry and use <b>Edit</b> on the entry to correct it.</p>
         existing = invite["existing_user"]
         err = f'<div class="err">{esc(error)}</div>' if error else ""
         password_label = "Current password" if existing else "Create password (12+ characters)"
-        password_hint = ("Enter the password for your existing ARTHIVIO login. "
+        password_hint = ("Enter the password for your existing FinIntel login. "
                          "Your password is not changed.") if existing else "Use at least 12 characters."
         confirm = "" if existing else """
 <div class="field"><label>Confirm password</label><input type="password" name="confirm" required autocomplete="new-password"></div>"""
         note = (f'<div class="card pad small" style="background:#F8FAFC;margin-bottom:14px">'
-                f'<b>{esc(invite["email"])}</b> already has an ARTHIVIO login. Enter its current password to join '
+                f'<b>{esc(invite["email"])}</b> already has an FinIntel login. Enter its current password to join '
                 f'<b>{esc(invite["tenant_name"])}</b> as {esc(role_name(invite["role"]))}.</div>') if existing else (
                 f'<div class="card pad small" style="background:#F8FAFC;margin-bottom:14px">'
                 f'You are joining <b>{esc(invite["tenant_name"])}</b> as {esc(role_name(invite["role"]))}. '
@@ -10504,7 +10564,7 @@ journal entry and use <b>Edit</b> on the entry to correct it.</p>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Join {esc(invite["tenant_name"])} · {APP_NAME}</title><style>{CSS}</style></head>
 <body><div class="login-wrap"><div class="login card pad">
-<div class="brandline">{LOGO}<div><div style="font-weight:700;letter-spacing:.06em">ARTHIVIO</div>
+<div class="brandline">{LOGO}<div><div style="font-weight:700;letter-spacing:.06em">FinIntel</div>
 <div class="small muted">Team invitation</div></div></div>
 <h1 style="font-size:23px;margin-bottom:6px">Join {esc(invite["tenant_name"])}</h1>
 <p class="small muted" style="margin-top:0">This invite is for <b>{esc(invite["email"])}</b>.</p>
@@ -10529,11 +10589,11 @@ journal entry and use <b>Edit</b> on the entry to correct it.</p>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>{esc(tr("Statement unavailable"))} · {APP_NAME}</title><style>{CSS}</style></head>
 <body><div class="login-wrap"><div class="login card pad">
-<div class="brandline">{LOGO}<div><div style="font-weight:700;letter-spacing:.06em">ARTHIVIO</div>
+<div class="brandline">{LOGO}<div><div style="font-weight:700;letter-spacing:.06em">FinIntel</div>
 <div class="small muted">{esc(tr("Shared statement"))}</div></div></div>
 <div class="err">{esc(tr(message))}</div>
 <p class="small muted">{esc(tr("Ask the business that shared this statement for a fresh link."))}</p>
-<a class="btn ghost" href="/login">{esc(tr("ARTHIVIO sign in"))}</a>
+<a class="btn ghost" href="/login">{esc(tr("FinIntel sign in"))}</a>
 </div></div></body></html>"""
 
     def page_statement_share(self, conn, token: str, q=None) -> str:
@@ -10565,7 +10625,7 @@ journal entry and use <b>Edit</b> on the entry to correct it.</p>
                          else tr("Amount payable to vendor"))
         words_label = (tr("Closing balance in words (English)") if lang == "hi"
                        else tr("Closing balance in words"))
-        note = i18n.t(lang, "This is a computer-generated statement from ARTHIVIO. It is shared as a read-only link and expires on {date}.").replace(
+        note = i18n.t(lang, "This is a computer-generated statement from FinIntel. It is shared as a read-only link and expires on {date}.").replace(
             "{date}", share["expires_at"][:10])
         en_current = ' aria-current="true"' if lang == "en" else ""
         hi_current = ' aria-current="true"' if lang == "hi" else ""
@@ -10582,11 +10642,11 @@ journal entry and use <b>Edit</b> on the entry to correct it.</p>
 """
         return f"""<!doctype html><html lang="{lang}" data-theme="{DEFAULT_THEME}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Shared statement of account issued by {esc(tenant["name"])} from ARTHIVIO.">
+<meta name="description" content="Shared statement of account issued by {esc(tenant["name"])} from FinIntel.">
 <title>{esc(heading)} · {esc(tenant["name"])}</title><style>{THEME_CSS}{PRINT_CSS}{extra_css}</style></head>
 <body>
 <div class="toolbar stmt-toolbar"><span class="tag">{esc(tr("Shared statement"))} · {esc(tenant["name"])}</span>
-<div><span class="lang small muted">{lang_links}</span> &nbsp; <a href="/login">ARTHIVIO</a> &nbsp;
+<div><span class="lang small muted">{lang_links}</span> &nbsp; <a href="/login">FinIntel</a> &nbsp;
 <button type="button" onclick="window.print()">{esc(tr("Print / Save PDF"))}</button></div></div>
 <main class="sheet">
   <div class="head">
@@ -10848,7 +10908,7 @@ journal entry and use <b>Edit</b> on the entry to correct it.</p>
         return self._send_bytes(
             opening_mod.template_csv().encode("utf-8"),
             "text/csv; charset=utf-8",
-            "arthivio-opening-balances.csv",
+            "finintel-opening-balances.csv",
         )
 
     def _bulk_opening_import(self, conn, user, tenant, sess, form):
@@ -13410,7 +13470,7 @@ This is a read-only working paper, not a filed consolidated statement.</p>"""
         writer = csv.writer(buf, lineterminator="\r\n")
         writer.writerows(rows)
         data = buf.getvalue().encode("utf-8-sig")
-        self._send_bytes(data, "text/csv; charset=utf-8", f"arthivio-{key}-{today}.csv")
+        self._send_bytes(data, "text/csv; charset=utf-8", f"finintel-{key}-{today}.csv")
 
 
     def export_gstr1_json(self, conn, user, tenant, q):
@@ -13455,7 +13515,7 @@ This is a read-only working paper, not a filed consolidated statement.</p>"""
             credit_notes.append(item)
 
         payload = {
-            "format": "arthivio-gstr1-working-v1",
+            "format": "finintel-gstr1-working-v1",
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "amount_unit": "INR decimal string",
             "period": g["period"],
@@ -13475,20 +13535,20 @@ This is a read-only working paper, not a filed consolidated statement.</p>"""
         }
         data = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
         self._send_bytes(data, "application/json; charset=utf-8",
-                         f"arthivio-gstr1-{today.isoformat()}.json")
+                         f"finintel-gstr1-{today.isoformat()}.json")
 
 
 def main(port: int = 8000):
     diagnostics.setup_logging()
-    host = os.environ.get("ARTHIVIO_HOST", "127.0.0.1")
+    host = env.get("HOST", "127.0.0.1") or "127.0.0.1"
     db.init_db(db.connect(DB_PATH))
     diagnostics.log_info("server_start", version=APP_VERSION, host=host, port=port,
                          db=os.path.abspath(DB_PATH), log=diagnostics.log_path())
     srv = ThreadingHTTPServer((host, port), Handler)
     shown = "127.0.0.1" if host in ("0.0.0.0", "::") else host
-    print(f"ARTHIVIO running on http://{shown}:{port}  (db: {DB_PATH})")
+    print(f"FinIntel running on http://{shown}:{port}  (db: {DB_PATH})")
     if host in ("0.0.0.0", "::"):
-        print("LAN access is enabled by ARTHIVIO_HOST. Use only on a trusted network.")
+        print("LAN access is enabled by FININTEL_HOST. Use only on a trusted network.")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

@@ -13,14 +13,14 @@ from app.demo import seed_demo
 
 class DashboardTest(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix="arthivio-dashboard-test-")
+        self.tmp = tempfile.mkdtemp(prefix="finintel-dashboard-test-")
         self.conn = db.connect(os.path.join(self.tmp, "test.db"))
         db.init_db(self.conn)
         seed_demo(self.conn)
         self.tenant = self.conn.execute(
-            "SELECT * FROM tenant WHERE slug='arthivio-demo'").fetchone()
+            "SELECT * FROM tenant WHERE slug='finintel-demo'").fetchone()
         self.user = self.conn.execute(
-            "SELECT * FROM user WHERE email='owner@arthivio.test'").fetchone()
+            "SELECT * FROM user WHERE email='owner@finintel.test'").fetchone()
 
     def tearDown(self):
         self.conn.close()
@@ -146,7 +146,7 @@ class DashboardTest(unittest.TestCase):
         self.conn.execute(
             "INSERT INTO user (id,email,password_hash,full_name,status,theme,created_at)"
             " VALUES (?,?,?,?,?,?,?)",
-            (other_user_id, "other@arthivio.test", "x", "Other User", "active", "ocean", db.now()))
+            (other_user_id, "other@finintel.test", "x", "Other User", "active", "ocean", db.now()))
         listed = dashboards.list_dashboards(
             self.conn, self.tenant["id"], other_user_id)
         ids = {item["id"] for item in listed}

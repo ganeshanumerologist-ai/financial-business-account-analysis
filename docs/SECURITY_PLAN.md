@@ -1,4 +1,4 @@
-# ARTHIVIO — Security Plan
+# FinIntel — Security Plan
 
 | Field | Value |
 |---|---|
@@ -264,7 +264,7 @@ The frontend receives **no** secrets — only a public API base URL.
 - **Public surface:** `GET /` when signed out and `GET /home` always return a static,
   server-rendered marketing page. It reads no tenant, customer, bank or journal data and contains
   no session-dependent output. It is indexable; the authenticated app and shares remain `noindex`.
-- **Demo gate:** `/demo` requires `ARTHIVIO_DEMO_AUTOLOGIN=1` **and** a loopback peer address
+- **Demo gate:** `/demo` requires `FININTEL_DEMO_AUTOLOGIN=1` **and** a loopback peer address
   (`127.0.0.1`, `::1` or another `127.*`). It returns a plain 404 when either condition fails.
 - **Session creation:** a successful demo request uses the normal server session helper, sets the
   same HttpOnly / SameSite=Lax cookie, and writes `auth.demo_login` with mode `loopback_autologin`.
@@ -331,7 +331,7 @@ The frontend receives **no** secrets — only a public API base URL.
 
 - **First-run takeover guard:** `/setup` exists only while the `user` table is empty. The route is
   local-only by default; a remote request gets a 403 unless the operator sets
-  `ARTHIVIO_ALLOW_REMOTE_SETUP=1` for the first run and removes it immediately afterwards.
+  `FININTEL_ALLOW_REMOTE_SETUP=1` for the first run and removes it immediately afterwards.
 - **CSRF:** the setup GET issues an HttpOnly `setup_csrf` cookie and a matching hidden form token.
   The POST compares both with `secrets.compare_digest`; a missing or mismatched token returns 403.
 - **Atomicity:** owner creation runs inside `BEGIN IMMEDIATE` and re-checks the empty-user condition
@@ -506,7 +506,7 @@ The frontend receives **no** secrets — only a public API base URL.
   styles and scripts remain allowed because the server-rendered pages use them; this is a
   deliberate compatibility trade-off, not a claim that inline injection is impossible.
 - **HSTS:** sent only when the request is HTTPS (`X-Forwarded-Proto: https`) or the operator sets
-  `ARTHIVIO_SECURE_COOKIES=1`. Plain local HTTP does not get HSTS.
+  `FININTEL_SECURE_COOKIES=1`. Plain local HTTP does not get HSTS.
 - **Secure cookies:** session, first-run setup and theme cookies gain `Secure` behind HTTPS.
   `HttpOnly` and `SameSite=Lax` remain on the session and setup cookies.
 - **Restore drill:** `scripts/restore_drill.py` verifies a copy of the backup, starts a second app

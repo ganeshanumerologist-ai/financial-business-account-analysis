@@ -1,4 +1,4 @@
-# ARTHIVIO single-user trial test guide
+# FinIntel single-user trial test guide
 
 This guide is for checking the software end to end before a real accounting
 pilot. Use **synthetic data only**. Do not enter real customer, bank or GST data
@@ -9,10 +9,10 @@ in the public trial URL.
 - Local laptop: `http://127.0.0.1:8000/login`
 - Public trial URL: the current `trycloudflare.com` link shared in chat
 - Trial login: `ganesha4558@gmail.com` / `Ganesha4558!2026`
-- Demo login: `owner@arthivio.test` / `ArthivioDemo!2026`
+- Demo login: `owner@finintel.test` / `FinIntelDemo!2026`
 
 The public trial runs against a separate database:
-`data/arthivio-trial.db`. It is not the main local database.
+`data/finintel-trial.db`. It is not the main local database.
 
 On a clean offline install, `/login` opens `/setup` instead. Create the owner there; the setup page
 closes permanently after the first account. The Windows offline package and its backup/restore
@@ -23,14 +23,14 @@ steps are in `docs/OFFLINE_EDITION.md`.
 ### Page does not open
 
 1. Open `/health`.
-   - Body `ok` means the ARTHIVIO server is running.
+   - Body `ok` means the FinIntel server is running.
    - No response means the server, tunnel or internet connection is down.
 2. Open `/system-check` after signing in.
    - Shows SQLite integrity, foreign keys, journal balance, backups, disk space
      and the last 20 log lines.
 3. Check the log file on the machine running the trial:
-   - `logs-trial/arthivio.log`
-   - Local server: `logs/arthivio.log`
+   - `logs-trial/finintel.log`
+   - Local server: `logs/finintel.log`
 
 ### Page shows an error
 
@@ -213,7 +213,7 @@ Mark each item **Pass / Fail / Confusing** and add a note.
 - [ ] Open `/system-check`
 - [ ] It shows database, backup and log health
 - [ ] Force a test error (developer only) and confirm an error ID appears
-- [ ] Confirm the same error ID is in `logs-trial/arthivio.log`
+- [ ] Confirm the same error ID is in `logs-trial/finintel.log`
 
 ### P. Mobile browser
 

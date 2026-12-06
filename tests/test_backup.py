@@ -16,7 +16,7 @@ from app import backup, db
 
 class TestBackup(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix="arthivio-backup-")
+        self.tmp = tempfile.mkdtemp(prefix="finintel-backup-")
         self.db_path = os.path.join(self.tmp, "books.db")
         conn = db.connect(self.db_path)
         db.init_db(conn)

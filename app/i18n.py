@@ -138,6 +138,8 @@ HINDI = {
     "Showing the default period instead.": "इसके बजाय डिफ़ॉल्ट अवधि दिखाई जा रही है।",
     "These posted invoice states are not in the bundled map; they are listed rather than dropped.": (
         "ये पोस्ट किए गए चालान राज्य बंडल किए गए मैप में नहीं हैं; इन्हें छोड़ने के बजाय सूचीबद्ध किया गया है।"),
+    "Asset actuals": "परिसंपत्ति वास्तविक आँकड़े",
+    "How this gallery stays honest": "यह गैलरी कैसे ईमानदार रहती है",
     "Every series comes from posted journal, invoice or bill actuals; nothing is cached or invented.": (
         "हर श्रृंखला पोस्ट किए गए जर्नल, चालान या बिल के वास्तविक आंकड़ों से आती है; कुछ भी कैश या कल्पित नहीं है।"),
     "The Power BI pack remains a static import ZIP, not a .pbix or a scheduled Service dataset.": (
@@ -146,8 +148,8 @@ HINDI = {
         "यह ऑफ़लाइन बिल्ड R, Python और Azure Maps नहीं चलाता; उनके कार्ड ऐसा होने का दिखावा नहीं करते।"),
     "GST figures are working aids, not filed returns or claimed input credit.": (
         "GST आंकड़े कार्य सहायता हैं, दाखिल रिटर्न या दावा किया गया इनपुट क्रेडिट नहीं।"),
-    "ARTHIVIO keeps the offline/self-hosted build free of an R, Python or Azure Maps runtime.": (
-        "ARTHIVIO ऑफ़लाइन/सेल्फ-होस्टेड बिल्ड को R, Python या Azure Maps रनटाइम से मुक्त रखता है।"),
+    "FinIntel keeps the offline/self-hosted build free of an R, Python or Azure Maps runtime.": (
+        "FinIntel ऑफ़लाइन/सेल्फ-होस्टेड बिल्ड को R, Python या Azure Maps रनटाइम से मुक्त रखता है।"),
     "Choose a visual family. Every card still uses the same posted actuals and the selected period.": (
         "विज़ुअल परिवार चुनें। हर कार्ड वही पोस्ट किए गए वास्तविक आंकड़े और चुनी गई अवधि उपयोग करता है।"),
     "Geography joins customer GST state codes to the bundled offline India map.": (
@@ -242,7 +244,7 @@ HINDI = {
     "Sign out": "साइन आउट",
     "Switch language": "भाषा बदलें",
     "Main navigation": "मुख्य नेविगेशन",
-    "ARTHIVIO dashboard": "ARTHIVIO डैशबोर्ड",
+    "FinIntel dashboard": "FinIntel डैशबोर्ड",
     "Amounts in INR · all figures derived from posted documents and journal entries.":
         "राशियाँ INR में · सभी आंकड़े पोस्ट किए गए दस्तावेज़ों और जर्नल प्रविष्टियों से लिए गए हैं।",
 
@@ -852,9 +854,9 @@ HINDI = {
     "Issued": "जारी",
     "Statement unavailable": "विवरण उपलब्ध नहीं",
     "Ask the business that shared this statement for a fresh link.": "जिस व्यवसाय ने यह विवरण साझा किया है, उससे नया लिंक माँगें।",
-    "ARTHIVIO sign in": "ARTHIVIO साइन इन",
+    "FinIntel sign in": "FinIntel साइन इन",
     "This statement is not available.": "यह विवरण उपलब्ध नहीं है।",
-    "This is a computer-generated statement from ARTHIVIO. It is shared as a read-only link and expires on {date}.": "यह ARTHIVIO से कंप्यूटर-जनित विवरण है। इसे केवल पढ़ने के लिंक के रूप में साझा किया गया है और यह {date} को समाप्त होगा।",
+    "This is a computer-generated statement from FinIntel. It is shared as a read-only link and expires on {date}.": "यह FinIntel से कंप्यूटर-जनित विवरण है। इसे केवल पढ़ने के लिंक के रूप में साझा किया गया है और यह {date} को समाप्त होगा।",
     "to": "तक",
 }
 
@@ -889,7 +891,7 @@ def t(lang: str | None, key: str) -> str:
     return TRANSLATIONS.get(lang, {}).get(key, key)
 
 
-_CURRENT_LANGUAGE = contextvars.ContextVar("arthivio_language", default=DEFAULT_LANGUAGE)
+_CURRENT_LANGUAGE = contextvars.ContextVar("finintel_language", default=DEFAULT_LANGUAGE)
 _DEVANAGARI_DIGITS = str.maketrans("0123456789", "०१२३४५६७८९")
 
 

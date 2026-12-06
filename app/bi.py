@@ -1,9 +1,9 @@
-"""Power BI import pack for ARTHIVIO.
+"""Power BI import pack for FinIntel.
 
 This is a deliberately honest first Power BI slice: a static, read-only ZIP of
 the analytics contract and its source facts. It is **not** a `.pbix` file and it
 does not add a token-authenticated API. The pack keeps money in integer paise so
-Power BI never receives a binary float from ARTHIVIO.
+Power BI never receives a binary float from FinIntel.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from datetime import date, datetime, timezone
 from . import analytics
 
 PACK_SCHEMA_VERSION = "1.0"
-PACK_NAME = "arthivio-powerbi-pack"
+PACK_NAME = "finintel-powerbi-pack"
 
 
 def _tenant_value(tenant, key: str, default=""):
@@ -76,7 +76,7 @@ def _journal_rows(conn, tenant_id: str, date_from: str, date_to: str,
 
 
 def _readme(tenant, data: dict, journal_total: int, journal_rows: int) -> str:
-    return f"""# ARTHIVIO Power BI pack
+    return f"""# FinIntel Power BI pack
 
 Business: **{_tenant_value(tenant, "name", "Business")}**
 Period: **{data["period"]["from"]} to {data["period"]["to"]}**
@@ -86,7 +86,7 @@ Contract: **v{data.get("schema_version", analytics.SCHEMA_VERSION)}**
 ## What this is
 
 A read-only import pack for Power BI Desktop. It contains the same actuals
-contract used by the ARTHIVIO web screen and API, plus the source journal facts.
+contract used by the FinIntel web screen and API, plus the source journal facts.
 
 It is **not** a `.pbix` file, a published Power BI Service dataset, a scheduled
 refresh, or a token-authenticated API. Those need a separate Power BI scope and
@@ -96,15 +96,15 @@ licensing decision.
 
 | File | Use |
 |---|---|
-| `arthivio-analytics.json` | Canonical overview snapshot for reconciliation |
-| `arthivio-metric-catalog.json` | Metric keys, formula text, source and drill-down |
+| `finintel-analytics.json` | Canonical overview snapshot for reconciliation |
+| `finintel-metric-catalog.json` | Metric keys, formula text, source and drill-down |
 | `fact_journal.csv` | Posted journal lines in the period, integer paise |
 | `fact_monthly.csv` | Month/account-type rollup, integer paise |
 | `dim_account.csv` | Chart of accounts |
 | `dim_party.csv` | Customer/vendor dimension |
-| `power-query/ArthivioAnalytics.m` | Starter M query; edit the folder path |
+| `power-query/FinIntelAnalytics.m` | Starter M query; edit the folder path |
 | `powerbi/VISUAL_GUIDE.md` | Visual-by-visual build guide for the requested Power BI visuals |
-| `powerbi/arthivio-theme.json` | Importable Power BI theme (colours and text classes) |
+| `powerbi/finintel-theme.json` | Importable Power BI theme (colours and text classes) |
 | `powerbi/report-blueprint.json` | Page/visual blueprint with fields and measures |
 | `manifest.json` | File hashes, row counts and export metadata |
 
@@ -122,7 +122,7 @@ Journal rows exported: **{journal_rows:,}** of **{journal_total:,}** in the peri
    - `fact_journal[party_id]` -> `dim_party[party_id]` (optional; blanks are normal)
 6. Add the starter measures below. They divide by 100 only at the presentation
    layer, so the ledger remains integer paise.
-7. Apply `powerbi/arthivio-theme.json` with **View -> Themes -> Browse for themes**,
+7. Apply `powerbi/finintel-theme.json` with **View -> Themes -> Browse for themes**,
    then use `powerbi/report-blueprint.json` and `powerbi/VISUAL_GUIDE.md` to build
    the pages. These are build aids, not a generated `.pbix`.
 
@@ -159,7 +159,7 @@ DIVIDE (
 )
 ```
 
-The `arthivio-analytics.json` snapshot is the reconciliation target. If a DAX
+The `finintel-analytics.json` snapshot is the reconciliation target. If a DAX
 measure disagrees with the JSON after applying the same period filter, stop and
 investigate before publishing the report.
 
@@ -178,7 +178,7 @@ investigate before publishing the report.
 
 
 def _visual_guide() -> str:
-    return """# ARTHIVIO Power BI visual guide
+    return """# FinIntel Power BI visual guide
 
 This guide maps the requested visual types to the static pack. It is a build
 guide for **Power BI Desktop**; it is not a `.pbix` and it does not create a
@@ -189,7 +189,7 @@ Power BI Service dataset, RLS role or scheduled refresh.
 1. Unzip the pack and open Power BI Desktop.
 2. Load `fact_journal.csv`, `fact_monthly.csv`, `dim_account.csv` and
    `dim_party.csv`.
-3. Apply `powerbi/arthivio-theme.json` with **View -> Themes -> Browse for themes**.
+3. Apply `powerbi/finintel-theme.json` with **View -> Themes -> Browse for themes**.
 4. Create the relationships and starter measures from `README.md`.
 5. Use `powerbi/report-blueprint.json` as the page/visual checklist.
 
@@ -235,7 +235,7 @@ Power BI Service dataset, RLS role or scheduled refresh.
 - A visual that needs R, Python, Azure Maps, Power BI Service or a paginated
   report server is labelled native-only. The static pack does not pretend to
   provide that runtime.
-- Reconcile every DAX total to `arthivio-analytics.json` before publishing.
+- Reconcile every DAX total to `finintel-analytics.json` before publishing.
 """
 
 
@@ -247,7 +247,7 @@ def _visual_blueprint() -> dict:
         "forecast_included": False,
         "currency": "INR",
         "source_money_unit": "integer paise",
-        "theme": "powerbi/arthivio-theme.json",
+        "theme": "powerbi/finintel-theme.json",
         "pages": [
             {
                 "name": "Executive",
@@ -347,7 +347,7 @@ def _visual_blueprint() -> dict:
 
 def _theme() -> dict:
     return {
-        "name": "ARTHIVIO Actuals",
+        "name": "FinIntel Actuals",
         "dataColors": [
             "#2563EB", "#D97706", "#0F766E", "#7C3AED",
             "#059669", "#B45309", "#64748B", "#DB2777", "#0891B2", "#65A30D",
@@ -365,10 +365,10 @@ def _theme() -> dict:
 
 
 def _power_query() -> str:
-    return '''// ARTHIVIO Power BI starter query.
+    return '''// FinIntel Power BI starter query.
 // Change FolderPath to the folder where you unzipped the pack.
 let
-    FolderPath = "C:\\path\\to\\arthivio-powerbi-pack",
+    FolderPath = "C:\\path\\to\\finintel-powerbi-pack",
     Journal = Csv.Document(
         File.Contents(FolderPath & "\\fact_journal.csv"),
         [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
@@ -434,15 +434,15 @@ def build_pack(conn: sqlite3.Connection, tenant,
 
     files = {
         "README.md": _readme(tenant, data, journal_total, len(journal)).encode("utf-8"),
-        "arthivio-analytics.json": _json_bytes(data),
-        "arthivio-metric-catalog.json": _json_bytes(analytics.catalog()),
+        "finintel-analytics.json": _json_bytes(data),
+        "finintel-metric-catalog.json": _json_bytes(analytics.catalog()),
         "fact_journal.csv": _csv_bytes(journal_headers, journal_rows),
         "fact_monthly.csv": _csv_bytes(monthly_headers, monthly_rows),
         "dim_account.csv": _csv_bytes(account_headers, account_rows),
         "dim_party.csv": _csv_bytes(party_headers, party_rows),
-        "power-query/ArthivioAnalytics.m": _power_query().encode("utf-8"),
+        "power-query/FinIntelAnalytics.m": _power_query().encode("utf-8"),
         "powerbi/VISUAL_GUIDE.md": _visual_guide().encode("utf-8"),
-        "powerbi/arthivio-theme.json": _json_bytes(_theme()),
+        "powerbi/finintel-theme.json": _json_bytes(_theme()),
         "powerbi/report-blueprint.json": _json_bytes(_visual_blueprint()),
     }
     manifest = {

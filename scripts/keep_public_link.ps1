@@ -1,4 +1,4 @@
-# Keep the ARTHIVIO demo reachable through a stable Firebase landing link.
+# Keep the FinIntel demo reachable through a stable Firebase landing link.
 #
 # The app runs on this PC and is exposed through a Cloudflare quick tunnel.
 # A quick tunnel gets a new hostname when it restarts, so this watchdog:
@@ -18,14 +18,14 @@ $healthUrl = "http://127.0.0.1:$port/health"
 $python = Join-Path $root '.venv\Scripts\python.exe'
 $cloudflared = Join-Path $env:TEMP 'opencode\cloudflared.exe'
 $tunnelLog = Join-Path $env:TEMP 'opencode\cloudflared-public.log'
-$watchLog = Join-Path $env:TEMP 'opencode\arthivio-public-watchdog.log'
-$stateFile = Join-Path $env:TEMP 'opencode\arthivio-public-state.json'
+$watchLog = Join-Path $env:TEMP 'opencode\finintel-public-watchdog.log'
+$stateFile = Join-Path $env:TEMP 'opencode\finintel-public-state.json'
 $indexFile = Join-Path $root 'firebase-public\index.html'
 $redirectFile = Join-Path $root 'firebase-public\app\index.html'
 $nodeExe = 'C:\Users\vicky\AppData\Local\Temp\opencode\node-v24.22.2-win-x64\node.exe'
 $firebaseCli = 'C:\Users\vicky\AppData\Local\Temp\opencode\firebase-tools-24\node_modules\firebase-tools\lib\bin\firebase.js'
 $project = 'financial-business-accounting'
-$version = 'ARTHIVIO/0.26'
+$version = 'FinIntel/0.26'
 
 function Write-WatchLog([string]$message) {
     $line = '{0} {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $message
@@ -45,8 +45,13 @@ function Test-LocalHealth {
 }
 
 function Start-App {
-    $env:ARTHIVIO_DB = Join-Path $root 'data\arthivio-trial.db'
-    $env:ARTHIVIO_HOST = '127.0.0.1'
+    $newDb = Join-Path $root 'data\finintel-trial.db'
+    $legacyDb = Join-Path $root 'data\arthivio-trial.db'
+    if (-not (Test-Path $newDb) -and (Test-Path $legacyDb)) {
+        Copy-Item -LiteralPath $legacyDb -Destination $newDb -Force
+    }
+    $env:FININTEL_DB = $newDb
+    $env:FININTEL_HOST = '127.0.0.1'
     $env:PORT = [string]$port
     Start-Process -FilePath $python -ArgumentList '-m', 'app.server' `
         -WorkingDirectory $root -WindowStyle Hidden
@@ -216,18 +221,27 @@ if (-not $url) {
     Save-State $url 0
 }
 
-# 4. Landing page
-$content = Get-Content $indexFile -Raw -Encoding UTF8
-$current = ([regex]::Matches($content, 'https://[a-z0-9-]+\.trycloudflare\.com') |
-    Select-Object -First 1).Value
-if (-not $current) {
-    Write-WatchLog 'landing page has no tunnel URL to replace'
-    exit 1
-}
+# 4. Redirect page
+# The public landing page now links to the stable /app entry, so only the
+# redirect page must contain the current tunnel URL. The landing page is still
+# scanned in case an older revision has a direct tunnel link.
 $redirectContent = Get-Content $redirectFile -Raw -Encoding UTF8
 $redirectCurrent = ([regex]::Matches($redirectContent, 'https://[a-z0-9-]+\.trycloudflare\.com') |
     Select-Object -First 1).Value
-if ($current -ne $url -or $redirectCurrent -ne $url) {
+$current = $redirectCurrent
+if (Test-Path $indexFile) {
+    $content = Get-Content $indexFile -Raw -Encoding UTF8
+    $landingCurrent = ([regex]::Matches($content, 'https://[a-z0-9-]+\.trycloudflare\.com') |
+        Select-Object -First 1).Value
+    if ($landingCurrent) {
+        $current = $landingCurrent
+    }
+}
+if (-not $redirectCurrent) {
+    Write-WatchLog 'redirect page has no tunnel URL to replace'
+    exit 1
+}
+if ($redirectCurrent -ne $url -or ($current -and $current -ne $url)) {
     Update-Firebase $current $url
 } else {
     Write-WatchLog "public URL unchanged: $url"

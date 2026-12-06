@@ -1,4 +1,4 @@
-# ARTHIVIO — Feature Inventory
+# FinIntel — Feature Inventory
 
 Baseline inventory built from the governing specification, verified against the actual workspace.
 
@@ -12,7 +12,7 @@ Baseline inventory built from the governing specification, verified against the 
 |---|---|
 | Baseline inventory date | 2026-10-24 |
 | Current build | **0.22 (2026-11-08)** |
-| Spec source | `ARTHIVIO_OpenCode_Master_Build_Prompt_WITH_RULES.md` (763 lines) |
+| Spec source | `FinIntel_OpenCode_Master_Build_Prompt_WITH_RULES.md` (763 lines) |
 | Specified features tracked | 142 tracked line items across 13 modules (counted from this file, not estimated) |
 | Status vocabulary | `NOT IMPLEMENTED` · `PARTIAL` · `IMPLEMENTED` · `VERIFIED` |
 
@@ -259,7 +259,7 @@ Recorded so scope cannot drift silently:
 
 | Item | Type | Status |
 |---|---|---|
-| `Arthivio Smarter Finance Dashboard.png` | Design mockup, 1536×1024 | Present, reference only |
+| `FinIntel Smarter Finance Dashboard.png` | Design mockup, 1536×1024 | Present, reference only |
 | `WhatsApp Image 2026-10-24 at 10.10.22 AM.jpeg` | Design mockup, 1536×1024 | Present, reference only |
 | `docs/*.md` (18 files) | Audit + planning documentation | Created by this audit and Rule 1 planning |
 
@@ -335,7 +335,7 @@ and documentation agree.
 | Business settings | `/settings` | legal name, GSTIN, GST state, address, city, PIN, phone, email, bank details, invoice terms; owner-only; validated and audited |
 | Print-ready tax invoice | `/invoices/<id>/print` | A4 HTML, GSTIN/HSN/SAC, CGST/SGST vs IGST, amount in words, bank/terms, Print / Save as PDF |
 | GSTR-1 working CSV | `/export/gstr1.csv` | B2B, B2CS, HSN, CDNR/CDNUR, TOTAL and CN TOTAL rows, warnings |
-| GSTR-1 working JSON | `/export/gstr1.json` | `arthivio-gstr1-working-v1`, exact INR decimal strings, warnings and note |
+| GSTR-1 working JSON | `/export/gstr1.json` | `finintel-gstr1-working-v1`, exact INR decimal strings, warnings and note |
 | Additive schema migration | `db.init_db` | `ALTER TABLE ADD COLUMN` only; existing data preserved; idempotent |
 | GST page links | `/reports/gst` | period-aware GSTR-1 CSV/JSON buttons; net-vs-gross explanation |
 
@@ -396,7 +396,7 @@ and documentation agree.
 | Feature | Where | Evidence |
 |---|---|---|
 | Public product home page | `/` (signed out), `/home` | reference-matched static inline SVG/CSS, detailed synthetic preview, labelled illustrative metrics, responsive, Lighthouse 100/100/100 |
-| Local no-signin demo | `/demo` | opt-in `ARTHIVIO_DEMO_AUTOLOGIN=1`, loopback-only, normal session + `auth.demo_login` audit |
+| Local no-signin demo | `/demo` | opt-in `FININTEL_DEMO_AUTOLOGIN=1`, loopback-only, normal session + `auth.demo_login` audit |
 | Team admin | `/users` | member list with role/status, invite form, pending invites, revoke, role save, suspend/reactivate/remove |
 | One-time invites | `/users/invite` → `/invite/<token>` | SHA-256 token hash only, 7-day expiry, new-user password or existing-user current password, auto-login after acceptance |
 | Protected authority | `/users` and `security.py` | owner role cannot be assigned/changed, self role/status changes rejected, suspended/removed sessions revoked |
@@ -553,7 +553,7 @@ and documentation agree.
 | Tenant and date safety | API service | every query is tenant-scoped; bad dates and reversed periods return JSON `BAD_DATE`/`BAD_PERIOD`; `test_tenant_isolation_and_date_validation` |
 | API security | server | sign-in required; `report.view`; JSON `401`/`403`/`400`; `no-store`, `nosniff`, `DENY`, `same-origin`; `test_web.test_40` |
 | Analytics Overview screen | `/reports/analytics` under the single Reports dropdown | date filter, KPI cards, grouped monthly bars, expense shares, top-party tables, balance checks, freshness, actual-only wording; live desktop Chromium check and JSON check in `RUN-2026-10-27-03` |
-| Phone/LAN access | `ARTHIVIO_HOST` | default remains `127.0.0.1`; `ARTHIVIO_HOST=0.0.0.0` enables trusted-LAN access; documented in README; no app logic change |
+| Phone/LAN access | `FININTEL_HOST` | default remains `127.0.0.1`; `FININTEL_HOST=0.0.0.0` enables trusted-LAN access; documented in README; no app logic change |
 
 ### Still not implemented
 
@@ -622,9 +622,9 @@ and documentation agree.
 |---|---|---|
 | First-run owner setup | `/setup`, `security.create_owner` | local-only, setup CSRF cookie, validation, one atomic tenant/chart/user/owner transaction, permanently closed after first user; `tests/test_first_run.py` (6) |
 | Empty-install login redirect | `/login` | redirects to `/setup` while no users exist; redirects back to sign-in after setup |
-| Windows offline package | `scripts/build_windows_portable.py` | `dist/ARTHIVIO-Offline` and ZIP; official Python 3.14.6 embeddable runtime, `openpyxl` 3.1.5, local SQLite, no internet needed |
+| Windows offline package | `scripts/build_windows_portable.py` | `dist/FinIntel-Offline` and ZIP; official Python 3.14.6 embeddable runtime, `openpyxl` 3.1.5, local SQLite, no internet needed |
 | Offline launcher | `scripts/run_offline.py` | free-port selection, existing-instance detection, browser open, package-local data/backup/log paths |
-| External-drive backup | `scripts/backup_to_drive.py`, `Backup ARTHIVIO.bat` | local backup verified, copy SHA-256 matched, copy re-verified read-only, optional pruning |
+| External-drive backup | `scripts/backup_to_drive.py`, `Backup FinIntel.bat` | local backup verified, copy SHA-256 matched, copy re-verified read-only, optional pruning |
 | Optional autostart | `Install autostart.bat` | desktop shortcut plus minimized Windows Startup shortcut; no admin or service install |
 | Offline operations guide | `docs/OFFLINE_EDITION.md` | first run, daily use, backup, restore, power cut, update and limits |
 
@@ -646,7 +646,7 @@ and documentation agree.
 | Correction safety | `acct.replace_entry`, `acct.reverse_entry` | nested savepoint, unbalanced/invalid replacement rolls back the reversal, original stays posted; reason/cross-tenant/non-manual guards |
 | Edit/Reverse actions | ledger, day book, cash book, bank book, cash/bank/journal entry pages | permission-gated by `journal.post` + `ledger.reverse`; manual rows show Edit/Reverse, source documents show their own page |
 | Fresh test books | `/businesses`, `POST /businesses/create` | owner-only separate tenant with standard chart and zero entries, creator becomes owner, `business.created` audit, session switches to empty ledger; `test_create_business_is_empty_and_makes_creator_owner`, `test_web.test_48` |
-| Offline package 0.15 | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.15.zip` | embedded Python 3.14.6, `openpyxl` 3.1.5, health smoke test passed |
+| Offline package 0.15 | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.15.zip` | embedded Python 3.14.6, `openpyxl` 3.1.5, health smoke test passed |
 
 ### Still not implemented
 
@@ -673,7 +673,7 @@ and documentation agree.
 | Stock Summary | `/reports/stock-summary` | period opening/in/out/closing reconstructed from posted documents, current-cost value and negative-stock count; `test_stock_summary_reconstructs_period_quantities` |
 | Credit Limit Utilisation | `/reports/credit-limits` | open receivable against customer limit, available headroom, over-limit and no-limit warnings; `test_credit_limit_utilisation_and_over_limit` |
 | Report coverage | Reports menu | 38 of 66 working; 1 partial; 27 planned |
-| Offline package 0.16 | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.16.zip` | embedded Python 3.14.6, `openpyxl` 3.1.5, health smoke test passed |
+| Offline package 0.16 | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.16.zip` | embedded Python 3.14.6, `openpyxl` 3.1.5, health smoke test passed |
 
 ### Still not implemented
 
@@ -711,7 +711,7 @@ and documentation agree.
 | Anomaly Digest | `/reports/anomaly-digest` | deterministic review prompts for journal structure, large entries, possible duplicates, backdating, negative stock and 90+ day receivables; `test_anomaly_digest_returns_review_prompts` |
 | Additive schema | schema | `item.reorder_level_milli` and `journal_entry.rule_version` columns plus the `budget` and `stock_adjustment` tables added through the additive migration path; no destructive migration; existing rows default to zero and `posting-v1` |
 | Report coverage | Reports menu | 57 of 66 working; 0 partial; 9 planned |
-| Offline package 0.17 | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.17.zip` | embedded Python 3.14.6, `openpyxl` 3.1.5, health smoke test passed |
+| Offline package 0.17 | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.17.zip` | embedded Python 3.14.6, `openpyxl` 3.1.5, health smoke test passed |
 
 ### Still not implemented
 
@@ -732,7 +732,7 @@ and documentation agree.
 | Draft guard rails | accounting | receipts cannot allocate to a draft; drafts cannot print as tax invoices; posting is idempotent; a short-stock draft stays a draft; `test_receipt_cannot_allocate_to_draft`, `test_post_draft_is_idempotent`, `test_draft_can_wait_for_stock_but_post_revalidates` |
 | R-204 report | `/reports/draft-entries` | draft sales invoices with age, value and 0-7 / 8-30 / 31-60 / 60+ buckets; posted and voided rows excluded; CSV at `/export/draft-entries.csv`; `test_draft_entries_report_only_unposted_invoices_with_age` |
 | Report coverage | Reports menu | 58 of 66 working; 0 partial; 8 planned |
-| Offline package 0.18 | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.18.zip` | embedded Python 3.14.6, `openpyxl` 3.1.5, embedded `/health` returned `ok` |
+| Offline package 0.18 | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.18.zip` | embedded Python 3.14.6, `openpyxl` 3.1.5, embedded `/health` returned `ok` |
 
 ### Still not implemented
 
@@ -765,7 +765,7 @@ and documentation agree.
 | R-1004 Consolidated Multi-Company | `/reports/consolidated` | read-only owner/admin consolidation with intercompany-flagged journals excluded from combined totals and reported separately; CSV export |
 | Report coverage | Reports menu | **66 of 66 working; 0 partial; 0 planned** |
 | Additive schema | schema | four new tables and two optional/defaulted columns; no historical row rewritten; `backup.TABLES` covers the new tables |
-| Offline package 0.19 | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.19.zip` | rebuilt after this batch; embedded Python 3.14.6, `openpyxl` 3.1.5, embedded `/health` returned `ok` |
+| Offline package 0.19 | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.19.zip` | rebuilt after this batch; embedded Python 3.14.6, `openpyxl` 3.1.5, embedded `/health` returned `ok` |
 
 ### Still not implemented
 
@@ -795,7 +795,7 @@ and documentation agree.
 | Draft lock | draft pages | a draft with `approval_status='pending'` cannot be edited until it is approved, rejected or withdrawn |
 | Opening-balance correction | `/ledger` | **Edit opening balance** reverses the old opening journal and posts a replacement in one transaction; audit action `opening_balance.replace` |
 | Additive schema | schema | `bill_draft`, `bill_draft_line`, `journal_draft`, `journal_draft_line` plus approval/replacement/void columns; no historical row rewritten |
-| Offline package 0.20 | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.20.zip` | rebuilt after this batch; embedded `/health` returns `ok` with `Server: ARTHIVIO/0.20` |
+| Offline package 0.20 | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.20.zip` | rebuilt after this batch; embedded `/health` returns `ok` with `Server: FinIntel/0.20` |
 
 ### Still not implemented
 
@@ -811,11 +811,11 @@ and documentation agree.
 | Feature | Where | Evidence |
 |---|---|---|
 | Security response headers | every HTML/JSON/static/export response | CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`; `test_security_headers_and_secure_cookie` |
-| Conditional HSTS | HTTPS requests only | `Strict-Transport-Security: max-age=31536000; includeSubDomains` when `X-Forwarded-Proto: https` or `ARTHIVIO_SECURE_COOKIES=1`; absent on plain local HTTP |
+| Conditional HSTS | HTTPS requests only | `Strict-Transport-Security: max-age=31536000; includeSubDomains` when `X-Forwarded-Proto: https` or `FININTEL_SECURE_COOKIES=1`; absent on plain local HTTP |
 | Secure cookies | login, setup and theme cookies | `Secure` added behind HTTPS; `HttpOnly` and `SameSite=Lax` retained |
 | Measured restore drill | `scripts/restore_drill.py` | backup 0.172 s, total restore + health + login + report 1.44 s, integrity/foreign keys OK, row counts matched |
 | Read-only load test | `scripts/load_test.py` | 10 users, 3 page loops, 190 requests, 0 errors, 21.1 req/s, p50 83.4 ms, p95 1229.7 ms |
-| Offline package 0.21 | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.21.zip` | rebuilt after this batch; embedded `/health` returns `ok` with `Server: ARTHIVIO/0.21` |
+| Offline package 0.21 | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.21.zip` | rebuilt after this batch; embedded `/health` returns `ok` with `Server: FinIntel/0.21` |
 
 ### Still not implemented
 
@@ -838,7 +838,7 @@ and documentation agree.
 | EN/HI labels | saved-dashboard surface | English and Hindi headings, metric names, period names and chart legends |
 | Actuals-only rule | `analytics.overview` | no estimate or forecast enters a saved dashboard; every value is recomputed from posted journal rows |
 | Tests | `tests/test_dashboards.py`, `tests/test_web.py` | 6 unit tests plus `test_54_saved_dashboards`; full suite **339 tests, OK**, 45.737 s |
-| Offline package 0.22 | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.22.zip` | rebuilt after this batch; embedded `/health` returns `ok` with `Server: ARTHIVIO/0.22` |
+| Offline package 0.22 | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.22.zip` | rebuilt after this batch; embedded `/health` returns `ok` with `Server: FinIntel/0.22` |
 
 ### Still not implemented
 

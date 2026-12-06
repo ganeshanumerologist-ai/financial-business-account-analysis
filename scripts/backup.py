@@ -11,8 +11,10 @@ from app import backup
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Create and verify an ARTHIVIO backup")
-    parser.add_argument("--db", default=os.environ.get("ARTHIVIO_DB", os.path.join("data", "arthivio.db")))
+    parser = argparse.ArgumentParser(description="Create and verify an FinIntel backup")
+    parser.add_argument("--db", default=(os.environ.get("FININTEL_DB")
+                                        or os.environ.get("ARTHIVIO_DB")
+                                        or os.path.join("data", "finintel.db")))
     parser.add_argument("--out", default="backups")
     args = parser.parse_args()
 

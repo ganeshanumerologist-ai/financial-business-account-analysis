@@ -1,8 +1,8 @@
-"""Create a verified ARTHIVIO backup and copy it to an external drive.
+"""Create a verified FinIntel backup and copy it to an external drive.
 
 Usage:
-    python scripts/backup_to_drive.py --dest "E:\\ARTHIVIO-Backups"
-    python scripts/backup_to_drive.py --dest E:\\ARTHIVIO-Backups --keep 30
+    python scripts/backup_to_drive.py --dest "E:\\FinIntel-Backups"
+    python scripts/backup_to_drive.py --dest E:\\FinIntel-Backups --keep 30
 
 The local backup is created with SQLite's online backup API and verified before
 the copy is made. The copy is hashed and opened read-only for a second check.
@@ -36,7 +36,7 @@ def _prune(folder: str, keep: int) -> list[str]:
         return []
     files = sorted(
         (os.path.join(folder, name) for name in os.listdir(folder)
-         if name.startswith("arthivio-") and name.endswith(".db")),
+         if name.startswith("finintel-") and name.endswith(".db")),
         key=lambda p: os.path.getmtime(p), reverse=True)
     removed = []
     for path in files[keep:]:
@@ -50,15 +50,17 @@ def _prune(folder: str, keep: int) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Create a verified ARTHIVIO backup and copy it to a drive")
+        description="Create a verified FinIntel backup and copy it to a drive")
     parser.add_argument(
-        "--db", default=os.environ.get(
-            "ARTHIVIO_DB", os.path.join(ROOT, "data", "arthivio.db")))
+        "--db", default=(os.environ.get("FININTEL_DB")
+                         or os.environ.get("ARTHIVIO_DB")
+                         or os.path.join(ROOT, "data", "finintel.db")))
     parser.add_argument(
-        "--out", default=os.environ.get(
-            "ARTHIVIO_BACKUP_DIR", os.path.join(ROOT, "backups")))
+        "--out", default=(os.environ.get("FININTEL_BACKUP_DIR")
+                          or os.environ.get("ARTHIVIO_BACKUP_DIR")
+                          or os.path.join(ROOT, "backups")))
     parser.add_argument("--dest", required=True,
-                        help="External-drive folder, e.g. E:\\ARTHIVIO-Backups")
+                        help="External-drive folder, e.g. E:\\FinIntel-Backups")
     parser.add_argument("--keep", type=int, default=30,
                         help="Keep the newest N copies on the destination (0 = keep all)")
     args = parser.parse_args()

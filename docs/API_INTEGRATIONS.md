@@ -1,4 +1,4 @@
-# ARTHIVIO — API Integrations
+# FinIntel — API Integrations
 
 | Field | Value |
 |---|---|

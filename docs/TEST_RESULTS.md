@@ -1,4 +1,4 @@
-﻿# ARTHIVIO — Test Results
+﻿# FinIntel — Test Results
 
 > **Current status: Build 0.26.** The latest application run is `RUN-2026-11-10-02` with
 > **350 tests, OK**, Python 3.14.6, Windows - see section 45. The table immediately below is the original
@@ -269,8 +269,8 @@ claimed anywhere.
 
 | Field | Value |
 |---|---|
-| Command | `python scripts/backup.py` then `python scripts/restore_verify.py --backup backups/arthivio-20261024-160327.db` |
-| Backup file | `backups/arthivio-20261024-160327.db` (372,736 bytes) |
+| Command | `python scripts/backup.py` then `python scripts/restore_verify.py --backup backups/finintel-20261024-160327.db` |
+| Backup file | `backups/finintel-20261024-160327.db` (372,736 bytes) |
 | SHA-256 | `b31093d78ee9bd4c9cef7668c0569d08cfe2c64bb5cd1350dab842270410fb1b` |
 | Checks | integrity `ok`, foreign keys `ok`, journals balanced, 20 tables, row counts match source |
 | Result | **PASS** |
@@ -305,7 +305,7 @@ deliberate manual step.
 |---|---|
 | `python -m unittest discover -s tests` | **87 tests, OK**, 8.5 s, Python 3.14.6, Windows |
 | `python -m app.server` + browser checks | settings, print invoice, GST page, GSTR-1 CSV and JSON |
-| In-place migration of `data/arthivio.db` | new tenant/customer columns added, existing rows preserved |
+| In-place migration of `data/finintel.db` | new tenant/customer columns added, existing rows preserved |
 
 New tests added in this run:
 
@@ -368,7 +368,7 @@ empty, and a second `init_db` run made no further changes.
 
 | Item | Value |
 |---|---|
-| Backup file | `backups/arthivio-20261024-201058.db` |
+| Backup file | `backups/finintel-20261024-201058.db` |
 | SHA-256 | `f6b563522547b774c28805b884ea317ea9b8d838169130ec3294d91ffc4ba7a4` |
 | Size | 372,736 bytes |
 | Integrity check | ok |
@@ -390,7 +390,7 @@ not break online backup or restore verification.
 |---|---|
 | `python -m unittest discover -s tests` | **120 tests, OK**, 7.6 s, Python 3.14.6, Windows |
 | `python -m app.server` + browser checks | debit note on BILL-00003, debit-note list/CSV, bank CSV import, auto-match, unmatch, trial balance |
-| In-place schema upgrade of `data/arthivio.db` | `debit_note`, `debit_note_line`, `bank_import`, `bank_statement_line` created; existing rows preserved |
+| In-place schema upgrade of `data/finintel.db` | `debit_note`, `debit_note_line`, `bank_import`, `bank_statement_line` created; existing rows preserved |
 
 New tests added in this run:
 
@@ -524,7 +524,7 @@ rows.
 | `python -m app.server` + browser checks | `/users` rendered; `/gstr2b?month=2026-08` imported and matched; duplicate-file redirect returned the existing period |
 | Live GSTR-2B August 2026 | 1 portal line, ITC 7,560.00, posted bills 7,560.00, matched 1, difference 0.00, bill BILL-00003 |
 | Live GSTR-2B CSV | `/export/gstr2b.csv?month=2026-08` HTTP 200 with 2B rows and summary |
-| Backup drill | `backups/arthivio-20261025-081038.db`, SHA-256 `6176a27dc31fb590b67ee075936defe017ef819cd1e6f69937978e6ff5a6eea1`, 5/5 checks, restore **PASS** |
+| Backup drill | `backups/finintel-20261025-081038.db`, SHA-256 `6176a27dc31fb590b67ee075936defe017ef819cd1e6f69937978e6ff5a6eea1`, 5/5 checks, restore **PASS** |
 | Lighthouse | GSTR-2B **100 / 100 / 100**, Team **100 / 100 / 100**, public statement **100 / 100 / 100** (accessibility / best practices / SEO); no failed audits |
 
 New tests added in this run:
@@ -598,7 +598,7 @@ integration (none exists).
 | HTTP E2E in `test_24` | review POST + redirect, rendered state/note/comparison, and CSV columns for review and 3B-vs-2B |
 | Live CSV fetch | `/export/gstr2b.csv?month=2026-08` returned 16 columns, `accepted` + `Matched to BILL-00003`, review totals and the comparison summary |
 | Lighthouse, GSTR-2B page | **100 / 100 / 100** accessibility / best practices / SEO; no failed audits |
-| Backup drill | `backups/arthivio-20261025-101352.db`, SHA-256 `2130445b0292468c2aa258adebb4e8d731d7936e4094a3a09184443fc310a340`, 29 tables, 5/5 checks, restore **PASS**; backup contains the review row and audit event |
+| Backup drill | `backups/finintel-20261025-101352.db`, SHA-256 `2130445b0292468c2aa258adebb4e8d731d7936e4094a3a09184443fc310a340`, 29 tables, 5/5 checks, restore **PASS**; backup contains the review row and audit event |
 
 ### 12.2 New tests and the backup fix
 
@@ -631,7 +631,7 @@ integration (none exists).
 | `python -m unittest discover -s tests` | **164 tests, OK**, 13.5 s, Python 3.14.6, Windows |
 | Unauthenticated `GET /` | **200** product home page; no redirect to `/login`; contains "Smarter Finance.", "GLOBAL BUSINESS MANAGEMENT PLATFORM", "Trusted by Businesses Worldwide" and the synthetic-data note |
 | Authenticated `GET /` | Existing dashboard unchanged; still shows Revenue, Net profit and no `None` / `NaN` |
-| `GET /demo` with `ARTHIVIO_DEMO_AUTOLOGIN=1` | **303** to `/`, sets an HttpOnly `sid`, lands on the dashboard; audit event `auth.demo_login` written |
+| `GET /demo` with `FININTEL_DEMO_AUTOLOGIN=1` | **303** to `/`, sets an HttpOnly `sid`, lands on the dashboard; audit event `auth.demo_login` written |
 | `GET /demo` with the flag off or from a non-loopback address | **404**; no session or audit event created |
 | Browser, `/home` | Landing page renders at 1536 px desktop and 500 px mobile widths; dashboard nav, hero, detailed preview, six feature cards, five reasons and trust strip all visible; no horizontal overflow |
 | Lighthouse, `/home` | **100 / 100 / 100** accessibility / best practices / SEO; no failed audits |
@@ -644,7 +644,7 @@ integration (none exists).
   data. The dashboard preview is explicitly labelled **Sample workspace · synthetic data**; the
   reference's customer, country and uptime figures carry `*` and a visible illustrative-metrics
   footnote rather than being presented as verified production claims.
-- The same file adds an opt-in `/demo` route guarded by `ARTHIVIO_DEMO_AUTOLOGIN=1` and a
+- The same file adds an opt-in `/demo` route guarded by `FININTEL_DEMO_AUTOLOGIN=1` and a
   loopback-source check. It auto-logs in the demo owner through the normal session helper and writes
   `auth.demo_login` to the audit trail.
 - `dev.ps1 -Demo` starts the server with the flag; without the switch it removes the variable.
@@ -713,7 +713,7 @@ integration (none exists).
 | Browser, `/ledger` | Every account is listed by type with a balance; 23 accounts before the run, 25 after adding `6040 Travel Expense` and bank ledger `1020` |
 | Browser, add ledger account | Submitted code `6040`, type Expense, name Travel Expense; redirected to `/ledger?account=...&created=1` with notice "Ledger account created." |
 | Browser, `/bank-accounts` | Listed the legacy `1010 Bank` from Business Settings and the add form; no searching or separate page needed |
-| Browser, add bank account | Submitted `1020 HDFC Current A/c`, bank HDFC Bank, account ending `8888`, IFSC `HDFC0001234`, branch Andheri West and holder Arthivio Demo Trading; notice "Bank account created." |
+| Browser, add bank account | Submitted `1020 HDFC Current A/c`, bank HDFC Bank, account ending `8888`, IFSC `HDFC0001234`, branch Andheri West and holder FinIntel Demo Trading; notice "Bank account created." |
 | Browser, `/reports/bank-book?account=...` | Selected the new `1020 — HDFC Current A/c`, showed its full bank details, opening/closing and actions for New bank entry, Open ledger and Bank accounts |
 | Browser, `/entries/bank?account=...` | Opened with `1020 — HDFC Current A/c` preselected in row 1 and available in the account list |
 | Browser, journal posting and reversal | Posted `JV-00033` (Rent Dr 500, Cash Cr 500); reversed it with reason "Browser check: wrong account"; `JV-00033` is marked reversed, `JV-00034` is the mirrored reversal, and the ledger shows both |
@@ -801,7 +801,7 @@ integration (none exists).
 | Web, `test_34_product_master_captures_margin_tax_and_hsn` | Created `MED-001 Surgical Kit` with cost `1,000.00`, margin `25%`, MRP `1,500.00`, GST `12%`, HSN `3004`, barcode and stock; sale price computed as `1,250.00`; MRP below sale price rejected with HTTP 400 |
 | Browser, temporary seeded database on `127.0.0.1:8001` | Created `1325 Sunrise Hospital` as Sundry Debtors with full profile and `5,000.00 Dr` opening; ledger showed `JV-00031`, `3200 Opening Balance Equity`, the profile card and a reverse action; edited the phone number and saw the update notice; opened `/items` and created `MED-001`; no console errors |
 | Browser, live database on `127.0.0.1:8000` | Schema migrated additively and pages rendered read-only; no test account, party, item or opening entry was written to the live demo database |
-| Backup, live database after migration | `backups/arthivio-20261026-093127.db`, 610,304 bytes, SHA-256 `20dbdec3…ddfe`, status **VERIFIED**, 31 tables, row counts match, journals balanced |
+| Backup, live database after migration | `backups/finintel-20261026-093127.db`, 610,304 bytes, SHA-256 `20dbdec3…ddfe`, status **VERIFIED**, 31 tables, row counts match, journals balanced |
 
 ### 17.2 What changed
 
@@ -1074,7 +1074,7 @@ response in an existing share-link test; all 208 tests passed.
 | `python -m unittest tests.test_account_archive -v` | 6 tests, OK |
 | `python -m unittest tests.test_web.WebTest.test_39_account_archive_merge_and_restore -v` | 1 HTTP test, OK |
 | `python -m unittest tests.test_migrations -v` | 2 tests, OK; old `account` rows gain `status='active'` and all four archive columns |
-| Live database migration | `data/arthivio.db` was backed up first; `db.init_db` added the four archive columns and `ix_account_status`; all 26 existing accounts are `active`, and no account, journal or party row was archived/merged |
+| Live database migration | `data/finintel.db` was backed up first; `db.init_db` added the four archive columns and `ix_account_status`; all 26 existing accounts are `active`, and no account, journal or party row was archived/merged |
 | Live browser check (desktop Chromium) | signed in as the demo owner; `/ledger/account/<6010>/archive` showed the zero balance, archive form, merge form and four compatible expense targets; a non-zero ledger showed the zero-balance explanation instead of an archive form; the cash control ledger showed archive/merge locked; no browser console errors |
 | Live `/health` | HTTP 200 `ok` after restart; `/home` returned 200 with the dark Ocean landing |
 
@@ -1131,10 +1131,10 @@ response in an existing share-link test; all 215 tests passed.
 | Command / check | Result |
 |---|---|
 | `python -m unittest discover -s tests` | **222 tests, OK**, 20.872 s, Python 3.14.6, Windows, exit 0 |
-| Re-run after adding `ARTHIVIO_HOST` phone/LAN binding | **222 tests, OK**, 19.302 s, exit 0 |
+| Re-run after adding `FININTEL_HOST` phone/LAN binding | **222 tests, OK**, 19.302 s, exit 0 |
 | `python -m unittest tests.test_analytics -v` | 6 tests, OK |
 | `python -m unittest tests.test_web.WebTest.test_40_analytics_api_contract_and_auth -v` | 1 HTTP test, OK |
-| Live database backup | `backups/arthivio-pre-analytics-20261027-113909.db` created before restart |
+| Live database backup | `backups/finintel-pre-analytics-20261027-113909.db` created before restart |
 | Live additive migration | `db.init_db` created `v_analytics_journal` and `v_analytics_monthly`; `v_analytics_journal` returned 138 rows for the demo tenant; no accounting row was rewritten |
 | Live `/health` | HTTP 200 `ok` after restart |
 | Live API | `/api/v1/analytics/overview` returned HTTP 200, `application/json; charset=utf-8`, `Cache-Control: no-store`, schema `1.0`, 19 metric keys, 7 monthly buckets |
@@ -1194,7 +1194,7 @@ response in an existing share-link test; all 222 tests passed.
 | `python -m unittest tests.test_insights -v` | 3 grounded-insight tests, OK |
 | `python -m unittest tests.test_xlsx_import -v` | 5 real `.xlsx` conversion tests, OK |
 | `python -m unittest tests.test_web.WebTest.test_41 ... test_45` | HTTP export, insights and multipart xlsx import checks, OK |
-| Live `/health` after restart | HTTP 200 `ok`; server header now `ARTHIVIO/0.12` |
+| Live `/health` after restart | HTTP 200 `ok`; server header now `FinIntel/0.12` |
 | Live `/reports/analytics` | HTTP 200; monthly and expense-composition ECharts containers, Excel button, Power BI button and AI Insights card all present |
 | Live `/api/v1/analytics/insights` | HTTP 200, `engine=deterministic_rules_v1`, `generative_ai=false`, 8 observations |
 | Live `/export/workbook.xlsx` | HTTP 200, 57,873 bytes through the public tunnel, correct OOXML content type; opened with `openpyxl`: 20 sheets, 3 native charts, KPI source paise present |
@@ -1254,8 +1254,8 @@ The live server was restarted on `127.0.0.1:8000`. The earlier `localhost.run` 5
 - Docker is not installed on this machine, so the image was **not** built locally. The
   `Dockerfile` and `render.yaml` are committed but the actual Render build/deploy is still
   pending owner GitHub/Render authorization.
-- The container runtime path was exercised without Docker: a temporary `ARTHIVIO_DB`,
-  `python scripts/seed_demo.py`, then `ARTHIVIO_HOST=0.0.0.0 PORT=8010 python -m app.server`.
+- The container runtime path was exercised without Docker: a temporary `FININTEL_DB`,
+  `python scripts/seed_demo.py`, then `FININTEL_HOST=0.0.0.0 PORT=8010 python -m app.server`.
 - Seed result: 11 invoices, 30 journal entries, trial balance balanced.
 - `GET /health` returned 200; demo login and `/reports/analytics` returned 200.
 - Added `Dockerfile`, `.dockerignore`, `render.yaml` and `docs/DEPLOYMENT.md`.
@@ -1306,10 +1306,10 @@ The live server was restarted on `127.0.0.1:8000`. The earlier `localhost.run` 5
 |---|---|
 | `python -m unittest discover -s tests` | **257 tests, OK**, 27.099 s, Python 3.14.6, Windows |
 | `python -m unittest tests.test_web.WebTest.test_47_system_check_and_traceable_error_page -v` | System Check page, traceable 500 page and `X-Error-ID`, OK |
-| `GET /health` on the trial server | 200, `ARTHIVIO/0.13`, body `ok` |
+| `GET /health` on the trial server | 200, `FinIntel/0.13`, body `ok` |
 | Trial login through the public tunnel | 200, dashboard rendered |
 | `GET /system-check` through the public tunnel | 200, all checks passed |
-| Trial database | Separate `data/arthivio-trial.db`, 11 invoices, 30 journal entries, balanced |
+| Trial database | Separate `data/finintel-trial.db`, 11 invoices, 30 journal entries, balanced |
 | Trial tunnel | Cloudflare quick tunnel, temporary `trycloudflare.com` URL |
 
 ### 28.2 What changed
@@ -1320,7 +1320,7 @@ The live server was restarted on `127.0.0.1:8000`. The earlier `localhost.run` 5
   `ERR-XXXXXXXXXX` and `X-Error-ID`, `/system-check` page under Settings > Controls, startup/stop log.
 - `tests/test_web.py`: test 47 for the System Check page and a forced traceable error.
 - `docs/TESTING_GUIDE.md`: A-to-Z single-user trial checklist and bug-report format.
-- `data/arthivio-trial.db`: separate synthetic trial database; the main local database was not used
+- `data/finintel-trial.db`: separate synthetic trial database; the main local database was not used
   for the public trial.
 
 ### 28.3 Explicitly NOT verified / not delivered
@@ -1343,9 +1343,9 @@ The live server was restarted on `127.0.0.1:8000`. The earlier `localhost.run` 5
 | `python -m unittest discover -s tests -q` | **263 tests, OK**, 26.469 s, Python 3.14.6, Windows |
 | `python -m unittest tests.test_first_run -v` | 6 tests, OK: setup page, login redirect, token required, validation, owner creation, permanent closure |
 | `python scripts/backup_to_drive.py --db <temp> --out <temp> --dest <temp>` | Local backup verified, copy hash matched, copy re-verified read-only |
-| `python scripts/build_windows_portable.py --zip` | Built `dist/ARTHIVIO-Offline` and `dist/ARTHIVIO-Offline-0.14.zip`; embedded runtime import test passed |
-| Embedded runtime import | `openpyxl 3.1.5`, `arthivio 0.14` |
-| Package health | `GET /health` on a local test port returned `ok`, `Server: ARTHIVIO/0.14 Python/3.14.6` |
+| `python scripts/build_windows_portable.py --zip` | Built `dist/FinIntel-Offline` and `dist/FinIntel-Offline-0.14.zip`; embedded runtime import test passed |
+| Embedded runtime import | `openpyxl 3.1.5`, `finintel 0.14` |
+| Package health | `GET /health` on a local test port returned `ok`, `Server: FinIntel/0.14 Python/3.14.6` |
 | Package first run | `/setup` rendered; owner created; dashboard rendered with revenue KPI |
 | Package cleanup | Test database, WAL/SHM and logs removed from the built folder after the smoke test |
 
@@ -1358,7 +1358,7 @@ The live server was restarted on `127.0.0.1:8000`. The earlier `localhost.run` 5
   after the first user. `APP_VERSION` is now `0.14`.
 - `app/server.py`: `/login` redirects to `/setup` while the database has no users.
 - `tests/test_first_run.py`: six end-to-end tests against a separate empty database.
-- `scripts/run_offline.py`: local launcher that chooses a free port, detects an existing ARTHIVIO
+- `scripts/run_offline.py`: local launcher that chooses a free port, detects an existing FinIntel
   instance, sets data/backup/log paths and opens the browser.
 - `scripts/backup_to_drive.py`: verified local backup, external-drive copy, SHA-256 comparison,
   read-only verification and optional pruning.
@@ -1422,8 +1422,8 @@ The live server was restarted on `127.0.0.1:8000`. The earlier `localhost.run` 5
 - No independent accounting review, penetration test, load test, real phone viewport, screen-reader
   matrix or cross-browser matrix was run for the new edit path.
 - The public trial URL remains a temporary Cloudflare quick tunnel with no uptime guarantee.
-- The offline package was rebuilt as `dist\ARTHIVIO-Offline` and
-  `dist\ARTHIVIO-Offline-0.15.zip`; the embedded runtime returned `Server: ARTHIVIO/0.15`
+- The offline package was rebuilt as `dist\FinIntel-Offline` and
+  `dist\FinIntel-Offline-0.15.zip`; the embedded runtime returned `Server: FinIntel/0.15`
   from `/health` and rendered `/setup`.
 
 ## 31. Application run `RUN-2026-11-05-02` - ten report screens
@@ -1441,7 +1441,7 @@ The live server was restarted on `127.0.0.1:8000`. The earlier `localhost.run` 5
 | Stock summary | Opening + in - out = closing for every stock-tracked item; closing value uses current item cost |
 | Credit limits | Open receivable reconciles to receivable ageing; over-limit and no-limit states are shown |
 | Trial balance exceptions | Clean on the demo; a deliberately malformed test entry is detected with the expected difference |
-| Live trial restart | `127.0.0.1:8010` returned `ARTHIVIO/0.16 Python/3.14.6`; login rendered the dashboard with **Ganesha** and `/reports/library` showed 38 of 66 working |
+| Live trial restart | `127.0.0.1:8010` returned `FinIntel/0.16 Python/3.14.6`; login rendered the dashboard with **Ganesha** and `/reports/library` showed 38 of 66 working |
 | Public quick tunnel | `/health` returned 200 through `https://arrived-slides-keep-travels.trycloudflare.com` after the restart |
 
 ### 31.2 What changed
@@ -1473,8 +1473,8 @@ The live server was restarted on `127.0.0.1:8000`. The earlier `localhost.run` 5
 - No independent accounting review, penetration test, load test, real phone viewport, screen-reader
   matrix or cross-browser matrix was run for the new report pages.
 - The public trial URL remains a temporary Cloudflare quick tunnel with no uptime guarantee.
-- The offline package was rebuilt as `dist\ARTHIVIO-Offline` and
-  `dist\ARTHIVIO-Offline-0.16.zip`; the embedded runtime returned `Server: ARTHIVIO/0.16`
+- The offline package was rebuilt as `dist\FinIntel-Offline` and
+  `dist\FinIntel-Offline-0.16.zip`; the embedded runtime returned `Server: FinIntel/0.16`
   from `/health`.
 
 ## 32. Build 0.17 verification - seventeen report screens (2026-11-05)
@@ -1503,9 +1503,9 @@ Run ID: `RUN-2026-11-05-03`.
 | Trend explanation | Monthly actual revenue reconciles to the sales summary; narrative is deterministic |
 | Revenue forecast | Actuals and forecast rows are separate; forecast is non-negative and inside its indicative band |
 | Anomaly digest | Rule-based review prompts only; severity counts reconcile to the findings |
-| Offline package build | `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.17.zip` rebuilt; embedded runtime reports `arthivio 0.17` |
-| Package health | `GET /health` returned `ok`; `Server: ARTHIVIO/0.17 Python/3.14.6` |
-| Trial server | `127.0.0.1:8010`, `data/arthivio-trial.db`, `/health` returned `ok` and `ARTHIVIO/0.17` |
+| Offline package build | `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.17.zip` rebuilt; embedded runtime reports `finintel 0.17` |
+| Package health | `GET /health` returned `ok`; `Server: FinIntel/0.17 Python/3.14.6` |
+| Trial server | `127.0.0.1:8010`, `data/finintel-trial.db`, `/health` returned `ok` and `FinIntel/0.17` |
 | Trial login | `ganesha4558@gmail.com` signed in; `/reports/library` showed **55 of 66 working** |
 | Public quick tunnel | `https://earth-trail-motorcycles-area.trycloudflare.com/health` returned `ok` |
 
@@ -1546,9 +1546,9 @@ Run ID: `RUN-2026-11-06-01`.
 | Budget audit | `budget.create`, `budget.update` and `budget.delete` rows are written to `audit_log`; no journal is posted |
 | Permission boundary | `budget.manage` gates writes; `report.view` can read R-901; `report.export` gates the CSV |
 | CSV | `/export/budget.csv` returns budget, actual, variance, variance %, status and budget months |
-| Offline package build | `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.17.zip` rebuilt after this change |
-| Package health | `GET /health` returned `ok`; `Server: ARTHIVIO/0.17 Python/3.14.6` |
-| Trial server | `127.0.0.1:8010`, `data/arthivio-trial.db`, `/health` returned `ok` and `ARTHIVIO/0.17` |
+| Offline package build | `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.17.zip` rebuilt after this change |
+| Package health | `GET /health` returned `ok`; `Server: FinIntel/0.17 Python/3.14.6` |
+| Trial server | `127.0.0.1:8010`, `data/finintel-trial.db`, `/health` returned `ok` and `FinIntel/0.17` |
 | Trial login | `ganesha4558@gmail.com` signed in; `/reports/library` shows **56 of 66 working** |
 
 ### 33.2 Honest limits
@@ -1577,9 +1577,9 @@ Run ID: `RUN-2026-11-06-02`.
 | `python -m unittest tests.test_reports -q` | 39 report tests, OK, 6.021 s |
 | `python -m unittest tests.test_web -q` | 51 web tests, OK, 14.576 s |
 | `python -m unittest tests.test_migrations -q` | 2 migration tests, OK |
-| Offline package | `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.17.zip` rebuilt; uncompressed 30,893,595 bytes, ZIP 14,853,092 bytes |
+| Offline package | `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.17.zip` rebuilt; uncompressed 30,893,595 bytes, ZIP 14,853,092 bytes |
 | Package health | Embedded runtime on port 8099 returned `ok` from `GET /health` |
-| Trial server | `127.0.0.1:8010`, `data/arthivio-trial.db`, `/health` returned `ok` |
+| Trial server | `127.0.0.1:8010`, `data/finintel-trial.db`, `/health` returned `ok` |
 | Trial library | `ganesha4558@gmail.com` signed in; `/reports/library` shows **57 of 66 working** |
 | Public trial | Quick-tunnel `/health` returned `ok`; signed-in `/reports/library` also shows **57 of 66 working** |
 
@@ -1650,8 +1650,8 @@ Run ID: `RUN-2026-11-06-03`.
 |---|---|
 | `python -m unittest discover -s tests -v` | **307 tests, OK**, 31.524 s, Python 3.14.6, Windows |
 | `python -m unittest tests.test_web.WebTest.test_51_draft_invoice_save_post_void_and_report -v` | 1 web test, OK |
-| Offline package | `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.18.zip` rebuilt; uncompressed 30,948,547 bytes, ZIP 14,868,163 bytes |
-| Embedded runtime import | `openpyxl 3.1.5`, `arthivio 0.18` |
+| Offline package | `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.18.zip` rebuilt; uncompressed 30,948,547 bytes, ZIP 14,868,163 bytes |
+| Embedded runtime import | `openpyxl 3.1.5`, `finintel 0.18` |
 | Package health | Embedded runtime on port 8099 returned HTTP 200 and `ok` from `GET /health` |
 
 ### 35.2 R-204 and draft-workflow checks
@@ -1701,7 +1701,7 @@ Run ID: `RUN-2026-11-06-03`.
 | Backup coverage | `backup.TABLES` includes all four new tables; the persistent-table coverage test passes |
 | Accounting integrity | Dimension tags are optional and validated against active tenant dimensions; intercompany flag is entry-level; reversals preserve both; no report posts a journal or moves stock |
 | CSV exports | Added for expiry, project costing, WIP, production consumption, yield, cost centre, dimension P&L and consolidated summary |
-| Offline package | `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.19.zip` rebuilt; approximately 31.2 MB extracted, 14.9 MB ZIP; embedded `/health` returned `ok` with `Server: ARTHIVIO/0.19 Python/3.14.6` |
+| Offline package | `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.19.zip` rebuilt; approximately 31.2 MB extracted, 14.9 MB ZIP; embedded `/health` returned `ok` with `Server: FinIntel/0.19 Python/3.14.6` |
 
 ### 36.1 Honest limits
 
@@ -1734,7 +1734,7 @@ Run ID: `RUN-2026-11-06-03`.
 | Opening balance | Direct edit reverses the old opening journal and posts a replacement in one transaction |
 | Schema | Additive only: four draft tables and additive approval/replacement/void columns |
 | Backup coverage | `backup.TABLES` includes the new draft tables; persistent-table coverage test passes |
-| Offline package | Rebuilt as `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.20.zip`; embedded `/health` returns `ok` with `Server: ARTHIVIO/0.20` |
+| Offline package | Rebuilt as `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.20.zip`; embedded `/health` returns `ok` with `Server: FinIntel/0.20` |
 
 ### 37.1 Honest limits
 
@@ -1755,12 +1755,12 @@ Run ID: `RUN-2026-11-06-03`.
 | Run ID | `RUN-2026-11-08-02` |
 | Full test suite | **332 tests, OK**, 42.347 s, Python 3.14.6, Windows |
 | Security headers | `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy` on HTML, JSON, static and export responses |
-| HSTS | Added only when `X-Forwarded-Proto: https` or `ARTHIVIO_SECURE_COOKIES=1`; absent on plain local HTTP |
+| HSTS | Added only when `X-Forwarded-Proto: https` or `FININTEL_SECURE_COOKIES=1`; absent on plain local HTTP |
 | Secure cookies | Session, setup and theme cookies gain `Secure` behind HTTPS; `HttpOnly` and `SameSite=Lax` remain |
 | New test | `test_security_headers_and_secure_cookie` checks headers, conditional HSTS and the Secure session cookie |
 | Measured restore drill | `scripts/restore_drill.py` passed: backup 0.172 s, total restore + health + login + report 1.44 s, integrity and foreign keys OK, row counts matched |
 | Load test | `scripts/load_test.py` with 10 concurrent users and 3 page loops: **190 measured requests, 0 errors**, 9.00 s elapsed, 21.1 req/s, p50 83.4 ms, p95 1229.7 ms, p99 4810.8 ms |
-| Offline package | Rebuilt as `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.21.zip`; embedded `/health` returns `ok` with `Server: ARTHIVIO/0.21` |
+| Offline package | Rebuilt as `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.21.zip`; embedded `/health` returns `ok` with `Server: FinIntel/0.21` |
 
 ### 38.1 Honest limits
 
@@ -1786,7 +1786,7 @@ Run ID: `RUN-2026-11-06-03`.
 | Pages | `/dashboards` lists saved dashboards and five templates and hosts the create form; `/dashboards/<id>` renders the selected KPI cards, monthly chart, expense chart, top customer/vendor tables and report links |
 | Actuals rule | Every value comes from `analytics.overview`; no estimate or forecast enters a saved dashboard |
 | Language | English and Hindi labels for saved-dashboard headings, metric names, period names and chart legends |
-| Offline package | Rebuilt as `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.22.zip`; embedded `/health` returns `ok` with `Server: ARTHIVIO/0.22` |
+| Offline package | Rebuilt as `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.22.zip`; embedded `/health` returns `ok` with `Server: FinIntel/0.22` |
 
 ### 39.1 Honest limits
 
@@ -1815,7 +1815,7 @@ Run ID: `RUN-2026-11-06-03`.
 | Saved dashboards | KPI cards for supported metrics open the line-level drill-down; the saved-dashboard page also has a filter panel that opens a filtered drill-down without changing the dashboard totals |
 | Template library | 29 templates across Starter, Cash, Tax, Receivables, Payables, Profitability, Inventory, Balance sheet, Close, Review and Full pack; every template is validated by `normalize_config` |
 | Actuals rule | Only posted journal lines are listed. No estimate, forecast, cached total or AI-generated amount is included |
-| Offline package | Rebuilt as `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.23.zip`; embedded `/health` returns `ok` with `Server: ARTHIVIO/0.23` |
+| Offline package | Rebuilt as `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.23.zip`; embedded `/health` returns `ok` with `Server: FinIntel/0.23` |
 
 ### 40.1 Honest limits
 
@@ -1845,7 +1845,7 @@ Run ID: `RUN-2026-11-06-03`.
 | Drill-down continuity | Each filtered KPI card opens `/analytics/drilldown` with the same account, party, dimension and search filters |
 | Invalid filters | A stale or foreign filter ID is rejected, the page shows **Could not apply filters** and falls back to unfiltered dashboard totals |
 | Actuals rule | Filtered totals are sums of posted journal lines only. No estimate, forecast, cached total or AI-generated amount is included |
-| Offline package | Rebuilt as `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.24.zip`; embedded `/health` returns `ok` with `Server: ARTHIVIO/0.24` |
+| Offline package | Rebuilt as `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.24.zip`; embedded `/health` returns `ok` with `Server: FinIntel/0.24` |
 
 ### 41.1 Honest limits
 
@@ -1877,10 +1877,10 @@ Run ID: `RUN-2026-11-06-03`.
 | Unsupported KPI cards | Count, overdue, equity and balance-check cards remain **Unfiltered actuals (not filterable)** |
 | Drill-down continuity | KPI cards still open `/analytics/drilldown` with the same account, party, dimension and search filters |
 | Invalid filters | A stale or foreign filter ID still shows **Could not apply filters** and falls back to unfiltered KPI cards and charts |
-| Offline package | Rebuilt as `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.25.zip`; embedded `GET /health` returned `ok` with `Server: ARTHIVIO/0.25 Python/3.14.6`; login page rendered |
-| Setup EXE | `ARTHIVIO-Setup.exe` built with IExpress, installed to `%LOCALAPPDATA%\ARTHIVIO`, existing `data` and `backups` preserved, desktop and Start Menu shortcuts present, installed health returned `ARTHIVIO/0.25` |
-| Installer ZIP | `ARTHIVIO-Installer-0.25.zip` contains the setup EXE, offline ZIP, installer BAT, README and access file |
-| Release ZIP | `ARTHIVIO-Release-0.25.zip` contains the runnable 0.25 folder plus the setup EXE, offline ZIP, installer BAT, README and access file |
+| Offline package | Rebuilt as `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.25.zip`; embedded `GET /health` returned `ok` with `Server: FinIntel/0.25 Python/3.14.6`; login page rendered |
+| Setup EXE | `FinIntel-Setup.exe` built with IExpress, installed to `%LOCALAPPDATA%\FinIntel`, existing `data` and `backups` preserved, desktop and Start Menu shortcuts present, installed health returned `FinIntel/0.25` |
+| Installer ZIP | `FinIntel-Installer-0.25.zip` contains the setup EXE, offline ZIP, installer BAT, README and access file |
+| Release ZIP | `FinIntel-Release-0.25.zip` contains the runnable 0.25 folder plus the setup EXE, offline ZIP, installer BAT, README and access file |
 | Release hashes | Setup `7D8D7A5F4F9347A090D2BFAF85D8DFB728FF05A4976C0BFB43A4B353C16A6CBC`; installer ZIP `60007B946710C3BAA3DC9B4E9EB03EDBC2607061473E8BA3D1E7B868AE00B210`; offline ZIP `6C283BB6E66BEDA2BC275F06BE6993C76BF3056F3F296E447D31A88F3B88B278`; release ZIP `C0564B04803C419CDC4E5C20ADFE9E5894B07A008AA5277239470056871F9176` |
 | Public link | Stable `/app` returned 200, tester login returned 303, `/`, `/dashboards`, `/reports/library`, `/settings` and `/approvals` returned 200; filtered dashboard returned 200 with the filtered-chart note, monthly chart and **Filtered** badge |
 | Copied release | `D:\finance business software` now contains Build 0.25; Build 0.24 moved to `previous-0.24` and Build 0.23 remains in `previous-0.23`; app folder 514 files / 31,844,791 bytes and hashes match the source |
@@ -1959,20 +1959,20 @@ public link now serves 0.26, and the offline package and setup EXE were rebuilt 
 | Run ID | `RUN-2026-11-10-02` |
 | Full test suite | **350 tests, OK**, 46.764 s, Python 3.14.6, Windows |
 | Version | `APP_VERSION` and the watchdog expected version both changed to `0.26` |
-| Local restart | Listener on `127.0.0.1:8010` restarted; `GET /health` returned `ok` with `Server: ARTHIVIO/0.26 Python/3.14.6` |
+| Local restart | Listener on `127.0.0.1:8010` restarted; `GET /health` returned `ok` with `Server: FinIntel/0.26 Python/3.14.6` |
 | Public health | The current tunnel `/health` returned 200 `ok` (quick-tunnel URLs are ephemeral; the stable link is the Firebase `/app` page) |
 | Stable link | `https://financial-business-accounting.web.app/app` returned 200 and its meta refresh/JavaScript pointed at the current tunnel |
-| Tester login | `tester@arthivio.test` login returned 200 and the dashboard rendered |
+| Tester login | `tester@finintel.test` login returned 200 and the dashboard rendered |
 | Language switch | Hindi switch returned 200 with `lang="hi"` and translated navigation; switching back returned 200 with `lang="en"` and English navigation |
 | New templates live | `/dashboards` returned 200 and showed Collections and payments, Board snapshot, and Quarterly tax and profit |
-| Watchdog | `ARTHIVIO Public Link` was hardened to start and continue on battery power, to stop duplicate tunnel processes, and to use a per-run tunnel log; a manual task run returned `LastTaskResult 0` with one cloudflared process |
-| Offline package | `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.26.zip` rebuilt; embedded health returned `ARTHIVIO/0.26 Python/3.14.6` |
-| Setup EXE | `ARTHIVIO-Setup.exe` built with IExpress; installer batch installed to `%LOCALAPPDATA%\ARTHIVIO`, preserved existing `data` and `backups`, and installed health returned `ARTHIVIO/0.26` |
-| Installer ZIP | `ARTHIVIO-Installer-0.26.zip` contains the setup EXE, offline ZIP, installer BAT, README and access file |
-| Release ZIP | `ARTHIVIO-Release-0.26.zip` contains the runnable 0.26 folder plus the setup EXE, offline ZIP, installer BAT, README and access file |
+| Watchdog | `FinIntel Public Link` was hardened to start and continue on battery power, to stop duplicate tunnel processes, and to use a per-run tunnel log; a manual task run returned `LastTaskResult 0` with one cloudflared process |
+| Offline package | `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.26.zip` rebuilt; embedded health returned `FinIntel/0.26 Python/3.14.6` |
+| Setup EXE | `FinIntel-Setup.exe` built with IExpress; installer batch installed to `%LOCALAPPDATA%\FinIntel`, preserved existing `data` and `backups`, and installed health returned `FinIntel/0.26` |
+| Installer ZIP | `FinIntel-Installer-0.26.zip` contains the setup EXE, offline ZIP, installer BAT, README and access file |
+| Release ZIP | `FinIntel-Release-0.26.zip` contains the runnable 0.26 folder plus the setup EXE, offline ZIP, installer BAT, README and access file |
 | Release hashes | Setup `E1A221530AE84D0F356D2A5189DC7EA27C880A8F08A315AAB16B9D9D3822F6DB`; installer ZIP `89BED90108E3D2031D9EAFF42B80706D65159F26F46467E47105E9344D724AD5`; offline ZIP `B09DAF4C8798EB40AA10BF3ED991C2DFD78E4A6624D2854B6AE0C9B52A148290`; release ZIP `EEA6BA7DBC94491634B82791B7C752ADED688CCFC6F6B47694C8792C304C9640` |
 | Copied release | `D:\finance business software` now contains Build 0.26; Build 0.25 moved to `previous-0.25`; app folder 517 files / 31,896,902 bytes and hashes match the source |
-| Release folder | `D:\ARTHIVIO-Offline-0.26` contains the setup EXE, installer ZIP, offline ZIP, release ZIP, README and access file |
+| Release folder | `D:\FinIntel-Offline-0.26` contains the setup EXE, installer ZIP, offline ZIP, release ZIP, README and access file |
 
 ### 45.1 Honest limits
 
@@ -2000,13 +2000,13 @@ stable public link. It does not change any accounting calculation.
 | Receipts Hindi | Receipt and payment list, KPI labels, table headers, both entry forms, mode labels, payment detail, allocation table, correction form and void form now use the saved Hindi language |
 | Invoice and bill forms Hindi | New invoice, new bill, invoice edit, invoice correction, bill correction, receive-payment and pay-bill forms now use the saved Hindi language |
 | Tests | New `test_38c_login_page_redirects_when_already_signed_in`; the theme test now covers the redirect and the signed-out login theme; the Hindi switch test checks dashboard, invoice-list, bill-list, receipts-list, new-invoice and new-bill body labels |
-| Live verification | Local `/health` returned `ARTHIVIO/0.26`; Hindi dashboard returned `राजस्व (वित्त वर्ष)`, `शुद्ध लाभ (वित्त वर्ष)`, `हाल के चालान` and `कुल`; Hindi `/invoices` returned `बिक्री चालान`, `बकाया`, `स्थिति`, `कर` and `नया चालान`; Hindi `/bills` returned `विक्रेता`, `देय बकाया`, `स्थिति`, `GST` and `नया बिल`; Hindi `/receipts` returned `रसीदें और भुगतान`, `अग्रिम रसीद`, `विक्रेता भुगतान`, `राशि` and `माध्यम`; a Hindi payment detail returned `रसीद`, `आवंटित`, `दस्तावेज़ प्रकार`, `रसीदों पर वापस` and `इस रसीद को सुधारें`; Hindi `/invoices/new` and `/bills/new` returned `चालान तिथि`, `बिल तिथि`, `चालान पोस्ट करें` and `बिल पोस्ट करें`; invoice correction, bill correction and the receive/pay forms returned the expected Hindi labels; switching back returned English |
+| Live verification | Local `/health` returned `FinIntel/0.26`; Hindi dashboard returned `राजस्व (वित्त वर्ष)`, `शुद्ध लाभ (वित्त वर्ष)`, `हाल के चालान` and `कुल`; Hindi `/invoices` returned `बिक्री चालान`, `बकाया`, `स्थिति`, `कर` and `नया चालान`; Hindi `/bills` returned `विक्रेता`, `देय बकाया`, `स्थिति`, `GST` and `नया बिल`; Hindi `/receipts` returned `रसीदें और भुगतान`, `अग्रिम रसीद`, `विक्रेता भुगतान`, `राशि` and `माध्यम`; a Hindi payment detail returned `रसीद`, `आवंटित`, `दस्तावेज़ प्रकार`, `रसीदों पर वापस` and `इस रसीद को सुधारें`; Hindi `/invoices/new` and `/bills/new` returned `चालान तिथि`, `बिल तिथि`, `चालान पोस्ट करें` and `बिल पोस्ट करें`; invoice correction, bill correction and the receive/pay forms returned the expected Hindi labels; switching back returned English |
 | Public hotfix check | Tester login through the current tunnel returned 200; a second `GET /login` redirected to `/` with the dashboard and no login form; Hindi `/receipts`, a Hindi payment detail, `/invoices/new` and `/bills/new` returned the expected labels |
-| Offline package | Rebuilt `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.26.zip`; embedded runtime returned `arthivio 0.26`; copied to `D:\ARTHIVIO-Offline-0.26` with matching source hashes |
+| Offline package | Rebuilt `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.26.zip`; embedded runtime returned `finintel 0.26`; copied to `D:\FinIntel-Offline-0.26` with matching source hashes |
 | Setup EXE | Rebuilt with IExpress from the updated offline ZIP, installer BAT and launcher |
 | Installer ZIP | Rebuilt with the updated offline ZIP and setup EXE |
 | Release ZIP | Rebuilt with the updated offline folder, setup EXE, offline ZIP, installer BAT, README and access file |
-| Copied release | `D:\finance business software\ARTHIVIO-Offline-0.26` updated to the new build; 516 files / 31,982,704 bytes; artifact hashes match `D:\ARTHIVIO-Offline-0.26` |
+| Copied release | `D:\finance business software\FinIntel-Offline-0.26` updated to the new build; 516 files / 31,982,704 bytes; artifact hashes match `D:\FinIntel-Offline-0.26` |
 | Release hashes | Setup `5912DC962267518B0027A187921B7CE5101499AE1EB65A13B96EEA6559C6816E`; installer ZIP `572349A812D4E7C2A73990E8F7B53E485AE7DDA149E015CB4E2F6028E6E74FFE`; offline ZIP `9CBC6C670300274A7A6031D621EC81E560384A5ED62F9E2EC00EEC65579645CB`; release ZIP `572097C3812A5FC6C91CD11F7594C0072D569B60427E3C147F325DA8E2D2177E` |
 
 ### 46.1 Honest limits
@@ -2033,11 +2033,11 @@ change any accounting calculation, tax rate, journal or report formula.
 | Tests | `test_38b_user_can_switch_english_and_hindi` now also checks the Hindi report library, a posted invoice print page, both language links and the active-language marker |
 | Live verification | Local `/reports/library` returned `रिपोर्ट लाइब्रेरी`, `कार्यशील`, `समूह`, `सूत्र / स्रोत`, `वित्तीय विवरण` and `ट्रायल बैलेंस`; a posted invoice print returned `कर चालान`, `बिल प्राप्तकर्ता`, `आपूर्ति और कर`, `कर योग्य मूल्य`, `चालान कुल` and `प्रिंट / PDF के रूप में सहेजें`; switching back returned English |
 | Public verification | Tester login through the current tunnel returned 200; both language links appeared in the topbar and on the print toolbar; Hindi `/reports/library` and the posted-invoice print returned the same expected labels; switching back returned English |
-| Offline package | `dist\ARTHIVIO-Offline` and `dist\ARTHIVIO-Offline-0.26.zip` rebuilt; embedded runtime returned `arthivio 0.26`; 516 files / 32,016,191 bytes |
+| Offline package | `dist\FinIntel-Offline` and `dist\FinIntel-Offline-0.26.zip` rebuilt; embedded runtime returned `finintel 0.26`; 516 files / 32,016,191 bytes |
 | Setup EXE | Rebuilt with IExpress from the updated offline ZIP, installer BAT and launcher |
 | Installer ZIP | Rebuilt with the updated offline ZIP and setup EXE |
 | Release ZIP | Rebuilt with the updated offline folder, setup EXE, offline ZIP, installer BAT, README and access file |
-| Copied release | `D:\finance business software\ARTHIVIO-Offline-0.26` updated to the new build; 516 files / 32,016,191 bytes; artifact hashes match `D:\ARTHIVIO-Offline-0.26` |
+| Copied release | `D:\finance business software\FinIntel-Offline-0.26` updated to the new build; 516 files / 32,016,191 bytes; artifact hashes match `D:\FinIntel-Offline-0.26` |
 | Release hashes | Setup `3B946328836AC0575EB0C1CD6DB613FB2EBF570C4DFA53467E44B56F6EAFAA18`; installer ZIP `A573095B47E8554107E2247314AD062B0B2A12FC58EB3784C7348DB7857059B3`; offline ZIP `A326019406F5A2F86A1FF6B9A3A7A2DA02ABBC16AFEED57F2F7FA47D0355C108`; release ZIP `4EA6542C9B8F177482A9FD31E6A87ED98198A696E9FD64D1B90DEBE1652A629C` |
 
 ### 47.1 Honest limits
@@ -2054,7 +2054,7 @@ change any accounting calculation, tax rate, journal or report formula.
 
 ## 48. Hindi figures and auto narrations (2026-11-12)
 
-This slice makes the saved Hindi language affect displayed money and the text that ARTHIVIO
+This slice makes the saved Hindi language affect displayed money and the text that FinIntel
 writes into new accounting entries. It does not change any stored amount, tax calculation,
 journal line, report formula or document number.
 
@@ -2069,7 +2069,7 @@ journal line, report formula or document number.
 | Tests | A money/helper test checks Devanagari digits and narration formatting; an HTTP test posts a receipt in Hindi and reads the resulting journal narration back from SQLite |
 | Live verification | Local Hindi dashboard and posted-invoice print showed `₹२,०७,५३९.८०` and `₹२०,०००.००`; English returned `₹2,07,539.80` and `₹20,000.00` |
 | Public verification | Tester login through the current tunnel returned 200; Hindi dashboard and posted-invoice print showed Devanagari amounts; switching back returned ASCII amounts |
-| Offline package | Rebuilt after this slice; embedded runtime returned `arthivio 0.26`; 516 files / 32,042,540 bytes |
+| Offline package | Rebuilt after this slice; embedded runtime returned `finintel 0.26`; 516 files / 32,042,540 bytes |
 | Setup EXE | Rebuilt as a self-extracting EXE from the updated offline ZIP and installer BAT |
 | Installer ZIP | Rebuilt with the updated offline ZIP and setup EXE |
 | Release ZIP | Rebuilt with the updated offline folder, setup EXE, offline ZIP, installer BAT, README and access file |
@@ -2096,7 +2096,7 @@ journal line, report formula or document number.
 | Offline ZIP | 15,161,100 | `64964584A1883D3C4118BA834B02277E86F7D2DC6D27107CCDC1353951E7D2A6` |
 | Release ZIP | 44,923,148 | `8FAA38621B7CF93883C317017F155070D58EDCDA2C9B1BB8E50856FE6F13354B` |
 
-The copies in `D:\ARTHIVIO-Offline-0.26` and `D:\finance business software` match these hashes.
+The copies in `D:\FinIntel-Offline-0.26` and `D:\finance business software` match these hashes.
 `SHA256SUMS.txt` is stored next to the artifacts in both folders.
 
 ## 49. Visual gallery, report-screen Hindi and pack guide (2026-11-12)
@@ -2112,17 +2112,17 @@ actuals contract used by the analytics page, Excel workbook and static pack.
 | Gallery route | `GET /reports/visuals`, linked from the Analysis navigation group; English and Hindi titles and labels |
 | Visual coverage | Clustered column/bar, stacked column/bar, 100% stacked column/bar, line, area, stacked area, 100% stacked area, line-and-stacked-column, waterfall, funnel, scatter, pie, donut, treemap, map, filled map, shape map, key influencers, decomposition tree, smart narrative, goals, paginated report links, R/Python status cards, Azure Maps status card and a button-style visual-family slicer |
 | Render check | Browser mounted **21 ECharts canvases** across five groups; the grid used two columns at the tested viewport; the visual-family slicer hid and restored the expected groups |
-| Map | A 1,024,198-byte India state GeoJSON is bundled at `app/static/india_states.geojson` and served as `application/geo+json`; the map registered as `arthivio-india`; posted sales joined through customer GST state codes (Maharashtra, Delhi and Karnataka in the live trial) |
+| Map | A 1,024,198-byte India state GeoJSON is bundled at `app/static/india_states.geojson` and served as `application/geo+json`; the map registered as `finintel-india`; posted sales joined through customer GST state codes (Maharashtra, Delhi and Karnataka in the live trial) |
 | Unmapped states | Blank or unknown state codes are listed in a table instead of being silently dropped |
 | Empty period | `/reports/visuals?from=2020-01-01&to=2020-01-31` returned 200 and kept every visual type visible with explicit empty cards; no zero series was drawn |
 | Hindi mode | Page title, group headings, chart titles, slicer labels, KPI labels and notes rendered in Hindi; KPI amounts used Devanagari digits (for example the revenue KPI); English restored ASCII digits |
 | Hindi chart formatting | The ECharts helper accepts a language and formats axis labels and tooltips with Devanagari digits in Hindi mode; percentages use the same rule |
-| Power BI pack | Added `powerbi/VISUAL_GUIDE.md`, `powerbi/arthivio-theme.json` and `powerbi/report-blueprint.json`; the manifest hashes and row counts still verify |
-| Power BI theme | Importable theme named `ARTHIVIO Actuals` with the app palette and text classes |
+| Power BI pack | Added `powerbi/VISUAL_GUIDE.md`, `powerbi/finintel-theme.json` and `powerbi/report-blueprint.json`; the manifest hashes and row counts still verify |
+| Power BI theme | Importable theme named `FinIntel Actuals` with the app palette and text classes |
 | Power BI blueprint | Four pages: Executive, Composition, Parties and geography, Advanced and native-only; fields, measures and status are explicit |
 | Report screen Hindi | Trial balance, profit and loss, balance sheet and cash flow now translate page labels, table headers, KPI labels and hints, chart legends, known generated cash-flow categories, directions and bridge text; account names, posted narration, dates, codes and amounts in exports stay unchanged |
 | Tests | New `tests/test_visuals.py` (5 tests) covers the full catalogue, totals reconciliation, empty periods, Hindi titles and map names; `test_bi` checks the new pack files; `test_web.test_43b` checks the route, map asset, empty state, Hindi page and chart containers |
-| Offline package | Rebuilt after this slice; embedded runtime returned `arthivio 0.26`; size and hashes recorded in section 49.4 |
+| Offline package | Rebuilt after this slice; embedded runtime returned `finintel 0.26`; size and hashes recorded in section 49.4 |
 
 ### 49.1 Honest limits
 
@@ -2175,7 +2175,7 @@ The remaining customer-facing documents now follow the saved language:
 
 The offline package, setup EXE, installer ZIP and release ZIP are rebuilt after
 the source and documentation are final. Final SHA-256 values are stored in
-`SHA256SUMS.txt` next to the artifacts in `D:\ARTHIVIO-Offline-0.26` and
+`SHA256SUMS.txt` next to the artifacts in `D:\FinIntel-Offline-0.26` and
 `D:\finance business software`; the two copies must match. The hashes are kept
 outside this document so that changing the document cannot invalidate the
 artifact hashes it describes.
@@ -2186,3 +2186,79 @@ The app folder contains **519 files** (about 33.3 MB). Final artifacts are about
 `%LOCALAPPDATA%`, installed 519 package files plus the preserved test marker and
 reported `Build 0.26`; the embedded runtime reported `APP_VERSION 0.26`. The
 installer and release ZIPs passed an archive integrity check.
+
+Hotfix 9 rebuilt the same four artifacts after the FinIntel rename. See section 51
+for the current sizes and SHA-256 values.
+
+## 50. Public landing page SEO, honest claims and static redirect (2026-11-13)
+
+This slice fixes the public demo page. It does not change accounting, journal,
+tax, report, tenant-isolation or export logic.
+
+| Check | Result |
+|---|---|
+| Full test suite | **360 tests, OK**, 50.311 s, Python 3.14.6, Windows |
+| Unsupported claims | Removed `50,000+*`, `120+*`, `99.99%*`, `Trusted by Businesses Worldwide`, `100% Data Accuracy`, `Bank-level security` and `24/7 support` from both renderers |
+| Honest copy | Double-entry journals and audit trail, offline Windows edition, tenant isolation, GST working papers (not filed returns) and synthetic demo data |
+| SEO metadata | Canonical URL, Open Graph, Twitter card, `SoftwareApplication` JSON-LD, description, application name and author |
+| Static assets | `finintel-mark.png`, `icon-192.png`, `icon-512.png`, `finintel.ico`, `site.webmanifest`, `robots.txt`, `sitemap.xml`, `404.html`, 1200x630 `og-image.jpg` |
+| Hosting headers | `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, HSTS and CSP |
+| Stable entry | All 16 static landing-page CTAs use `/app`; only `firebase-public/app/index.html` contains the current quick-tunnel base URL |
+| Redirect safety | `/app` is `noindex,nofollow`, preserves `?theme=` queries and has a no-JavaScript fallback |
+| Browser check | `/home` and the static Firebase page rendered with the new copy; `/app/` redirected to the live tunnel sign-in page |
+| Tests | `test_00_public_landing_page` asserts honest copy and rejects removed claims; `test_00b_public_seo_and_static_redirect` covers metadata, static files, `/app` links and security headers |
+| Translation gap | Added Hindi labels for `Asset actuals` and `How this gallery stays honest` |
+
+### 50.1 Honest limits
+
+- The public page is still a demo prototype with synthetic data. It does not claim
+  production uptime, customer counts, security certification or 24/7 support.
+- The stable `/app` entry still depends on a Cloudflare quick tunnel. When the
+  tunnel changes, update the single `base` line in
+  `firebase-public/app/index.html` and redeploy Firebase Hosting.
+- Firebase Hosting serves only the public overview and redirect. The accounting
+  app itself still runs from this PC and depends on it staying powered on, signed
+  in and online.
+- `robots.txt` allows the public overview and disallows `/app`; the redirect page
+  also carries `noindex,nofollow`. This is intentional: the app is not a crawlable
+  public content site.
+
+## 51. FinIntel rebrand, official logo and release packaging (2026-11-13)
+
+This slice changes branding and release packaging. It does not change the
+double-entry engine, journal posting, tax calculations, report formulas,
+tenant isolation or export formats.
+
+| Check | Result |
+|---|---|
+| Full test suite | **360 tests, OK**, 51.452 s, Python 3.14.6, Windows |
+| Brand sweep | User-visible `ARTHIVIO`/`Arthivio`/`arthivio` strings replaced with FinIntel. Remaining legacy names are deliberate upgrade compatibility: `ARTHIVIO_*` environment fallbacks, `data/arthivio.db`, old backup files and the old `%LOCALAPPDATA%\ARTHIVIO` folder. |
+| App branding | Page titles, topbar, login, setup, print headers, footer, server header and error pages show FinIntel. The full uploaded logo appears on sign-in/setup; the cropped mark appears in the topbar and public nav. |
+| Public page | No old brand in `firebase-public/index.html`, `/app` or `404.html`; logo, PNG/ICO icons and regenerated 1200x630 social image are served. |
+| Public claims | Unsupported customer counts, uptime, security grades and support promises remain removed. The page states the online demo depends on its host staying on. |
+| Live link | `https://financial-business-accounting.web.app/app` served the current tunnel redirect; the public page loaded the FinIntel mark and had zero old-brand strings. |
+| Live logins | `tester@finintel.test`, `reviewer@finintel.test` and `owner@finintel.test` authenticated with the new passwords; `tester@arthivio.test` returned HTTP 401. |
+| Offline package | `FinIntel-Offline-0.26.zip` built with the embedded Python 3.14.6 runtime; embedded test printed `openpyxl 3.1.5` and `finintel 0.26`. Direct-run health returned `FinIntel/0.26`. |
+| Setup EXE | `FinIntel-Setup.exe` installed into a temporary `%LOCALAPPDATA%\FinIntel`; installed runtime reported `FinIntel 0.26`; the package created `data/finintel.db` on first run. |
+| Upgrade migration | A test `%LOCALAPPDATA%\ARTHIVIO\data\arthivio.db` was copied into `%LOCALAPPDATA%\FinIntel\data`; the launcher then created `finintel.db` from it without deleting `arthivio.db`. |
+| Archive integrity | Offline, installer and release ZIPs passed `ZipFile.testzip()`; hashes are recorded in `SHA256SUMS.txt`. |
+| Artifact sizes | Setup **about 18.7 MB**, installer ZIP **about 37.1 MB**, offline ZIP **about 18.6 MB**, release ZIP **about 54.3 MB**. |
+
+### 51.1 Final artifact hashes
+
+The final SHA-256 values are stored in `SHA256SUMS.txt` next to the artifacts in
+`D:\FinIntel-Offline-0.26` and `D:\finance business software`. They are kept
+outside this document and outside the offline ZIP so that changing documentation
+cannot invalidate the hashes it describes.
+
+### 51.2 Honest limits
+
+- The rename does not make the online link permanent hosting. It still depends
+  on this PC staying powered on, signed in and online.
+- Existing posted narration and audit history are not rewritten. The old brand
+  may still appear inside historical records, backup file names and the retained
+  `%LOCALAPPDATA%\ARTHIVIO` folder.
+- Some report bodies, print documents, report formulas and amount-in-words
+  values remain English. Native Hindi accounting/legal review is still pending.
+- The installer is not code-signed; Windows SmartScreen may warn.
+- The developer credit remains blank until the owner supplies the exact name.

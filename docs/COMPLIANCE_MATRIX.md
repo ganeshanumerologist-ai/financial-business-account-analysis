@@ -1,4 +1,4 @@
-# ARTHIVIO — Compliance Matrix
+# FinIntel — Compliance Matrix
 
 | Field | Value |
 |---|---|
@@ -7,7 +7,7 @@
 | Status | Draft — informational, not legal advice. Baseline created during the read-only audit; current implementation evidence is in `docs/REQUIREMENTS_TRACEABILITY.md` and `docs/FEATURE_INVENTORY.md`. |
 | Jurisdiction basis | India (default), international expansion TBD |
 
-> **No compliance claim is made.** Nothing here states that ARTHIVIO is compliant with any law, standard or certification. Each row records applicability, current implementation status, and the action required. Legal/tax review is required before any regulated output.
+> **No compliance claim is made.** Nothing here states that FinIntel is compliant with any law, standard or certification. Each row records applicability, current implementation status, and the action required. Legal/tax review is required before any regulated output.
 
 ---
 

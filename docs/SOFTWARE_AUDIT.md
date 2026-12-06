@@ -1,4 +1,4 @@
-# ARTHIVIO — Software Audit
+# FinIntel — Software Audit
 
 | Field | Value |
 |---|---|
@@ -6,7 +6,7 @@
 | Auditor | OpenCode agent (automated code + environment inspection) |
 | Audit type | Baseline inspection / pre-implementation audit |
 | Workspace | `D:\financial business account data analysis` |
-| Governing spec | `$env:USERPROFILE\Downloads\ARTHIVIO_OpenCode_Master_Build_Prompt_WITH_RULES.md` (763 lines, SHA-256 `4556C714…E967682`) |
+| Governing spec | `$env:USERPROFILE\Downloads\FinIntel_OpenCode_Master_Build_Prompt_WITH_RULES.md` (763 lines, SHA-256 `4556C714…E967682`) |
 | Mode | Read-only. No application files were created, modified or deleted during the audit. |
 | Overall result | **BLOCKED — no application source code exists in the workspace** |
 
@@ -57,7 +57,7 @@ Get-ChildItem "D:\" -Force -Directory
 
 | File | Bytes | Type |
 |---|---|---|
-| `Arthivio Smarter Finance Dashboard.png` | 1,830,382 | PNG image, 1536 × 1024 px |
+| `FinIntel Smarter Finance Dashboard.png` | 1,830,382 | PNG image, 1536 × 1024 px |
 | `WhatsApp Image 2026-10-24 at 10.10.22 AM.jpeg` | 189,820 | JPEG image, 1536 × 1024 px |
 
 Directory scan result: **no subdirectories** (before `docs/` was created by this audit).
@@ -201,7 +201,7 @@ Note on rule 5: because no database or user data exists, the risk of corrupting 
 
 ### 6.1 The two mockups
 
-Both files are near-identical renderings of an ARTHIVIO marketing homepage + dashboard preview at **1536 × 1024 px**.
+Both files are near-identical renderings of an FinIntel marketing homepage + dashboard preview at **1536 × 1024 px**.
 
 Observations relevant to the coming build (recorded, **not acted on** — no redesign performed):
 

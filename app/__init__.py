@@ -1,3 +1,3 @@
-"""ARTHIVIO application package."""
+"""FinIntel application package."""
 
 __version__ = "0.22.0"

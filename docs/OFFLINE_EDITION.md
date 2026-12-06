@@ -1,4 +1,4 @@
-﻿# ARTHIVIO Offline Edition
+﻿# FinIntel Offline Edition
 
 **Build 0.26. Single-user Windows package. No Python install, no internet, local SQLite.**
 
@@ -12,13 +12,13 @@ server, and not a substitute for an independent accounting or security review.
 | Part | Purpose |
 |---|---|
 | `runtime\python.exe` | Official Python 3.14.6 embeddable runtime |
-| `app\` | ARTHIVIO application and locally vendored ECharts |
+| `app\` | FinIntel application and locally vendored ECharts |
 | `scripts\` | Offline launcher, backup, restore verification and setup helpers |
-| `data\arthivio.db` | Local SQLite database, created on first use |
+| `data\finintel.db` | Local SQLite database, created on first use |
 | `backups\` | Local verified backups |
-| `logs\arthivio.log` | Server log, including traceable `ERR-XXXXXXXXXX` entries |
-| `Start ARTHIVIO.bat` | Start the server and open the browser |
-| `Backup ARTHIVIO.bat` | Verified backup copied to an external drive |
+| `logs\finintel.log` | Server log, including traceable `ERR-XXXXXXXXXX` entries |
+| `Start FinIntel.bat` | Start the server and open the browser |
+| `Backup FinIntel.bat` | Verified backup copied to an external drive |
 | `Install autostart.bat` | Desktop shortcut plus minimized login autostart |
 | `Remove autostart.bat` | Remove those shortcuts |
 | `README-OFFLINE.txt` | Short instructions shipped inside the package |
@@ -31,8 +31,8 @@ Build it from the repository with:
 
 Output:
 
-- `dist\ARTHIVIO-Offline\`
-- `dist\ARTHIVIO-Offline-0.26.zip`
+- `dist\FinIntel-Offline\`
+- `dist\FinIntel-Offline-0.26.zip`
 
 The build downloads the Python embeddable ZIP once into `build-cache\`, copies `openpyxl` 3.1.5
 and `et_xmlfile`, and tests the embedded runtime before reporting success. The target machine does
@@ -42,8 +42,8 @@ not need the repository, `.venv`, internet, Node, Docker or a database server.
 
 ## 2. First run
 
-1. Extract the whole ZIP to a writable folder, for example `D:\ARTHIVIO`.
-2. Double-click `Start ARTHIVIO.bat`.
+1. Extract the whole ZIP to a writable folder, for example `D:\FinIntel`.
+2. Double-click `Start FinIntel.bat`.
 3. The browser opens at `http://127.0.0.1:8000/`.
 4. The first-run page asks for:
    - your name,
@@ -54,27 +54,27 @@ not need the repository, `.venv`, internet, Node, Docker or a database server.
 5. The first account becomes the owner. Setup then closes permanently.
 
 If port 8000 is already used by another program, the launcher tries 8001, 8002 and so on. If
-ARTHIVIO itself is already running, the launcher opens the existing instance instead of starting a
+FinIntel itself is already running, the launcher opens the existing instance instead of starting a
 second server.
 
 Setup is local-only by default. A remote visitor cannot claim an empty installation. For a managed
-first run behind a proxy, the operator can set `ARTHIVIO_ALLOW_REMOTE_SETUP=1` temporarily and
+first run behind a proxy, the operator can set `FININTEL_ALLOW_REMOTE_SETUP=1` temporarily and
 remove it immediately after the owner is created.
 
 ---
 
 ## 3. Daily use
 
-- Start: `Start ARTHIVIO.bat` or the desktop shortcut.
-- Stop: close the ARTHIVIO server window.
+- Start: `Start FinIntel.bat` or the desktop shortcut.
+- Stop: close the FinIntel server window.
 - Browser: `http://127.0.0.1:8000/`.
-- Data: `data\arthivio.db`.
-- Logs: `logs\arthivio.log`.
+- Data: `data\finintel.db`.
+- Logs: `logs\finintel.log`.
 - System check: **Settings > Controls > System Check**.
 - Health endpoint: `http://127.0.0.1:8000/health`.
 
-Keep the entire folder together. Copying only `arthivio.db` while the server is running is not a
-safe backup. Use `Backup ARTHIVIO.bat`, which uses SQLite's online backup API and verifies the file
+Keep the entire folder together. Copying only `finintel.db` while the server is running is not a
+safe backup. Use `Backup FinIntel.bat`, which uses SQLite's online backup API and verifies the file
 before and after copying.
 
 ---
@@ -82,8 +82,8 @@ before and after copying.
 ## 4. Backup to an external drive
 
 1. Connect the external drive.
-2. Double-click `Backup ARTHIVIO.bat`.
-3. Enter a destination folder, for example `E:\ARTHIVIO-Backups`.
+2. Double-click `Backup FinIntel.bat`.
+3. Enter a destination folder, for example `E:\FinIntel-Backups`.
 4. The script:
    - creates a local consistent backup in `backups\`,
    - verifies SQLite integrity, foreign keys, balanced journals and row counts,
@@ -98,7 +98,7 @@ different physical drive. A backup on the same disk does not protect against dis
 Manual command:
 
 ```powershell
-runtime\python.exe scripts\backup_to_drive.py --dest "E:\ARTHIVIO-Backups"
+runtime\python.exe scripts\backup_to_drive.py --dest "E:\FinIntel-Backups"
 ```
 
 ---
@@ -107,17 +107,17 @@ runtime\python.exe scripts\backup_to_drive.py --dest "E:\ARTHIVIO-Backups"
 
 There is deliberately no one-click destructive restore in this build.
 
-1. Stop the ARTHIVIO server.
-2. Copy the current `data\arthivio.db` aside as `data\arthivio-before-restore.db`.
+1. Stop the FinIntel server.
+2. Copy the current `data\finintel.db` aside as `data\finintel-before-restore.db`.
 3. Choose the backup to restore from the external drive.
 4. Verify it first:
 
    ```powershell
-   runtime\python.exe scripts\restore_verify.py --backup "E:\ARTHIVIO-Backups\arthivio-YYYYMMDD-HHMMSS.db"
+   runtime\python.exe scripts\restore_verify.py --backup "E:\FinIntel-Backups\finintel-YYYYMMDD-HHMMSS.db"
    ```
 
-5. Only if verification passes, copy the backup to `data\arthivio.db`.
-6. Start ARTHIVIO and run **Settings > Controls > System Check**.
+5. Only if verification passes, copy the backup to `data\finintel.db`.
+6. Start FinIntel and run **Settings > Controls > System Check**.
 7. Open the trial balance and confirm it is balanced before entering new work.
 
 A failed verification means do not restore that file. Try another backup and investigate.
@@ -128,11 +128,11 @@ A failed verification means do not restore that file. Try another backup and inv
 
 - A committed journal entry is written to SQLite before the request returns and survives a power
   cut. Unsaved text in an open form does not.
-- The database uses WAL mode. Do not copy `arthivio.db` alone while the server is running; use the
+- The database uses WAL mode. Do not copy `finintel.db` alone while the server is running; use the
   backup button or script.
 - After a power cut, start the server again. System Check reports SQLite integrity, foreign keys
   and journal balance.
-- `Install autostart.bat` can start ARTHIVIO minimized at Windows login. This is a convenience,
+- `Install autostart.bat` can start FinIntel minimized at Windows login. This is a convenience,
   not a substitute for a UPS or a tested backup routine.
 - A UPS is still recommended for the computer and router if the business depends on the app during
   long power cuts.
@@ -143,8 +143,8 @@ A failed verification means do not restore that file. Try another backup and inv
 
 Run `Install autostart.bat`:
 
-- creates `ARTHIVIO.lnk` on the desktop (opens the browser),
-- creates `ARTHIVIO.lnk` in the Windows Startup folder (starts minimized, no browser).
+- creates `FinIntel.lnk` on the desktop (opens the browser),
+- creates `FinIntel.lnk` in the Windows Startup folder (starts minimized, no browser).
 
 Run `Remove autostart.bat` to remove both shortcuts. Autostart uses the current Windows user; it
 does not install a Windows service and does not require administrator rights.
@@ -165,11 +165,11 @@ deserves a verified backup and a restore drill.
 
 ---
 
-## 9. Verification performed for Build 0.26
+## 9. Verification performed for Build 0.26 hotfix 9
 
 | Check | Result |
 |---|---|
-| Full test suite | **359 tests, OK**, 49.127 s, Python 3.14.6, Windows |
+| Full test suite | **360 tests, OK**, 51.452 s, Python 3.14.6, Windows |
 | Report tests | 45 tests: report formulas, opening/closing reconciliation, lock register, salesperson/collection, price variance, stock movements, valuation, reorder, dead stock, inventory-to-GL, receivables risk, rule version usage, budget vs actual, budget audit, cash-flow forecast, tax ledger, KPI pack, trend explanation, revenue forecast, anomaly digest, R-204 draft entries, R-508 expiry, R-601 project costing, R-602 WIP, R-603 consumption, R-604 yield, R-605 cost centre, R-902 dimension P&L, R-1004 consolidation, credit-limit detection, malformed journal detection and tenant isolation |
 | Draft workflow tests | save draft, post draft, insufficient stock at posting, void with reason, idempotent post, receipt guard and draft-print block |
 | Correction workflow tests | 9 `TestPostedCorrections` cases plus the HTTP flow: invoice, bill and payment void/replace, stock restore/undo, blocked replacement and opening-balance replacement |
@@ -188,22 +188,25 @@ deserves a verified backup and a restore drill.
 | Report screen Hindi | Trial balance, profit and loss, balance sheet and cash flow translate labels, table headers, KPI hints, chart legends, known cash-flow categories and bridge text. Account names, posted narration, identifiers and exports remain unchanged. English mode restores the original labels and ASCII digits. |
 | Party document Hindi | Credit/debit-note lists, customer/vendor statements, the statement share card and the public statement link translate headings, table headers, empty states, status labels and print controls. Public links accept `?lang=en` or `?lang=hi` and show a visible language switch without login. |
 | Public statement money | Hindi public statements use Devanagari money, including the closing balance; the amount-in-words value remains English and is explicitly labelled. Share tokens, dates, document numbers and identifiers stay ASCII. |
-| Offline map | A 1,024,198-byte India state GeoJSON is bundled and served as `application/geo+json`; map, filled map and shape map register as `arthivio-india` and join posted sales through customer GST state codes |
+| Offline map | A 1,024,198-byte India state GeoJSON is bundled and served as `application/geo+json`; map, filled map and shape map register as `finintel-india` and join posted sales through customer GST state codes |
 | Visual slicer | Button-style family slicer hides and restores the five visual groups without a page reload; charts resize after the filter changes |
-| Power BI build aids | The pack includes `powerbi/VISUAL_GUIDE.md`, `powerbi/arthivio-theme.json` and `powerbi/report-blueprint.json`; these are build aids, not a `.pbix` or Service dataset |
+| Power BI build aids | The pack includes `powerbi/VISUAL_GUIDE.md`, `powerbi/finintel-theme.json` and `powerbi/report-blueprint.json`; these are build aids, not a `.pbix` or Service dataset |
 | Native-only labels | R script, Python script and Azure Maps cards state their native requirements; the build does not pretend to execute them |
-| Embedded runtime import | `openpyxl 3.1.5`, `arthivio 0.26` |
-| Package health | `GET /health` returned `ok` from the embedded runtime; `Server: ARTHIVIO/0.26 Python/3.14.6` |
+| Embedded runtime import | `openpyxl 3.1.5`, `finintel 0.26` |
+| Package health | `GET /health` returned `ok` from the embedded runtime; `Server: FinIntel/0.26 Python/3.14.6` |
 | Template library | **35 templates**, including the six new packs; `full_finance` keeps all 19 registered actual metrics |
 | English/Hindi shell | Saved per-user language preference; both English and हिंदी choices are visible in the topbar and on the invoice print toolbar, with the saved choice active; seven navigation headings, 23 menu groups, 89 menu links, shell buttons and common page titles translated; the dashboard, invoice list, bill list, receipts list, payment detail, invoice/bill entry and correction forms, report library and posted-invoice print document are also translated; unknown strings fall back to English |
 | Hindi figures | With Hindi saved, displayed money uses Devanagari digits (for example `₹१,२३४.५६`); English restores ASCII digits; `/export/` downloads and `/api/` JSON stay ASCII for portability |
 | Hindi auto narration | New invoices, bills, receipts, payments, credit/debit notes, opening balances, ledger merges, voids, replacements, stock adjustments and the manual-journal fallback write Hindi narration; existing posted narration is never rewritten |
 | Hindi data boundaries | Document numbers, dates, quantities, GSTIN, HSN/SAC, account codes and IDs stay ASCII; report formulas and the invoice amount-in-words value remain English |
-| Setup EXE | `ARTHIVIO-Setup.exe` built as a self-extracting EXE, installed to `%LOCALAPPDATA%\ARTHIVIO`, existing `data` and `backups` preserved, desktop and Start Menu shortcuts present, installed health returned `ARTHIVIO/0.26`; rebuilt for the post-release hotfix |
+| Setup EXE | `FinIntel-Setup.exe` built as a self-extracting EXE, installed to a temporary `%LOCALAPPDATA%\FinIntel`, existing `data` and `backups` preserved, installed runtime reported `FinIntel 0.26`; the installed app created `data/finintel.db` on first run |
 | Package first run | Setup page rendered from the embedded runtime; owner creation covered by `test_first_run` |
 | External-drive backup | Local backup verified, copy hash matched, copy re-verified read-only (Build 0.14, unchanged code path) |
-| Package size | approximately 15.7 MB (ZIP); 33.3 MB extracted |
+| Package size | approximately 18.6 MB (ZIP); 36.3 MB extracted |
 | Package data reset | Smoke-test database and logs were kept outside the package; no test data was added to the built folder |
+| Rebrand | User-visible brand is FinIntel; the supplied logo is used as the full sign-in/setup logo and the cropped topbar/public mark |
+| Upgrade migration | A test `%LOCALAPPDATA%\ARTHIVIO\data\arthivio.db` was copied to `%LOCALAPPDATA%\FinIntel\data`; the launcher created `finintel.db` from it and kept `arthivio.db` |
+| Archive integrity | Offline, installer and release ZIPs passed `ZipFile.testzip()` |
 
 The post-release hotfix rebuilt this package with the login redirect, the Hindi dashboard and
 transaction pages, the Hindi report library, the Hindi posted-invoice print document, Devanagari
@@ -213,6 +216,18 @@ profit and loss, balance sheet and cash flow screens. The follow-up hotfix trans
 credit/debit-note lists, customer/vendor statements, the share card and the public statement
 link, including a no-login English/हिंदी switch. See `docs/TEST_RESULTS.md` section 49 for
 the new release hashes.
+
+Hotfix 9 also audits the public Firebase page: unsupported customer, uptime, security-grade
+and support claims are removed; canonical, Open Graph, Twitter, JSON-LD, PNG/ICO icons, manifest,
+`robots.txt`, `sitemap.xml`, `404.html` and a social image are added; and all static CTAs use
+the stable `/app` entry. See `docs/TEST_RESULTS.md` section 50.
+
+Hotfix 9 is also the FinIntel rebrand. User-visible ARTHIVIO strings, page titles, print headers,
+installer text, shortcuts and package names are now FinIntel. The supplied logo is the official
+brand asset. Legacy `ARTHIVIO_*` environment variables and `data/arthivio.db` still work so an
+existing installation can upgrade without losing data; the installer copies the old data and
+backups into `%LOCALAPPDATA%\FinIntel` and keeps the old folder for rollback. Final artifact
+hashes are in `SHA256SUMS.txt` and in `docs/TEST_RESULTS.md` section 51.
 
 Not verified in this build:
 

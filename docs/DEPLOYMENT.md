@@ -1,4 +1,4 @@
-# ARTHIVIO - Deployment
+# FinIntel - Deployment
 
 > **Status:** deployment blueprint for a public demo. It is not a production
 > security or accounting certification. Use synthetic demo data only.
@@ -14,7 +14,7 @@
 | Config | `firebase.json`, `.firebaserc` |
 | Last deploy | Build 0.22 static landing + `/app` redirect, 2026-11-09 |
 
-This release serves the **public ARTHIVIO landing page only**. Firebase Hosting
+This release serves the **public FinIntel landing page only**. Firebase Hosting
 is a static file host; it cannot run the Python HTTP server, SQLite database,
 server-side sessions or PDF/Excel writers in this repository. The landing page's
 login and call-to-action links point to the current temporary demo tunnel, not
@@ -53,16 +53,16 @@ A watchdog keeps the link alive without daily manual work:
 |---|---|
 | `scripts/keep_public_link.ps1` | Checks the local app and tunnel; restarts either if unhealthy; reads the current tunnel URL; updates both Firebase HTML files; redeploys Firebase when the URL changed |
 | `scripts/run_public_watchdog.cmd` | Short no-quoting wrapper used by Task Scheduler and Startup |
-| Scheduled task `ARTHIVIO Public Link` | Runs every 5 minutes for the logged-in user |
+| Scheduled task `FinIntel Public Link` | Runs every 5 minutes for the logged-in user |
 | Startup shortcut | Runs the watchdog immediately after sign-in |
-| `%TEMP%\opencode\arthivio-public-watchdog.log` | Last runs, URL changes and Firebase deploy result |
+| `%TEMP%\opencode\finintel-public-watchdog.log` | Last runs, URL changes and Firebase deploy result |
 
 The watchdog reads and writes the Firebase HTML as UTF-8. Earlier it used the
 Windows default code page, which double-encoded the middle dot, em dash, arrows
 and check marks each time the tunnel URL changed. Build 0.21 repairs the landing
 page and keeps its non-ASCII text intact on later updates.
 
-The app uses `data/arthivio-trial.db` (synthetic data) on `127.0.0.1:8010`.
+The app uses `data/finintel-trial.db` (synthetic data) on `127.0.0.1:8010`.
 Windows standby and hibernation timeouts were set to `0` on AC and battery so
 the PC does not sleep. The PC must stay powered on, signed in and online for the
 link to remain available. If the PC reboots, the Startup shortcut and the
@@ -91,14 +91,14 @@ service gives a stable public URL without a credit card.
 1. Open:
    `https://render.com/deploy?repo=https://github.com/ganeshanumerologist-ai/financial-business-account-analysis`
 2. Sign in with GitHub and allow Render to read the repository.
-3. Keep the Blueprint name `arthivio-demo` and the **Free** plan.
+3. Keep the Blueprint name `finintel-demo` and the **Free** plan.
 4. Click **Apply** and wait for the Docker build.
 5. Open the service URL, then sign in with:
-   - `owner@arthivio.test`
-   - `ArthivioDemo!2026`
+   - `owner@finintel.test`
+   - `FinIntelDemo!2026`
 
 The container seeds the synthetic demo books only when the database is empty.
-`ARTHIVIO_DEMO_AUTOLOGIN` is `0`, so the public `/demo` loopback route stays
+`FININTEL_DEMO_AUTOLOGIN` is `0`, so the public `/demo` loopback route stays
 disabled.
 
 ### Free-plan limits (important)
@@ -117,22 +117,22 @@ disabled.
 ### Persistent data later
 
 For a durable deployment, attach a Render persistent disk to a paid instance
-and set `ARTHIVIO_DB` to the disk mount path (for example
-`/var/data/arthivio.db`). A small VPS with a backed-up SQLite file is another
+and set `FININTEL_DB` to the disk mount path (for example
+`/var/data/finintel.db`). A small VPS with a backed-up SQLite file is another
 option. The application itself does not need a schema change.
 
 `render.paid.yaml` is the ready-made paid blueprint:
 
 | Setting | Value |
 |---|---|
-| Service | `arthivio` |
+| Service | `finintel` |
 | Plan | `starter` (paid) |
-| Disk | `arthivio-data`, 1 GB, mounted at `/var/data` |
-| Database | `/var/data/arthivio.db` |
+| Disk | `finintel-data`, 1 GB, mounted at `/var/data` |
+| Database | `/var/data/finintel.db` |
 | Backups | `/var/data/backups` |
 | Public demo autologin | disabled |
-| Demo seed | disabled (`ARTHIVIO_SEED_DEMO=0`) |
-| Remote first-run setup | enabled for the first owner (`ARTHIVIO_ALLOW_REMOTE_SETUP=1`) |
+| Demo seed | disabled (`FININTEL_SEED_DEMO=0`) |
+| Remote first-run setup | enabled for the first owner (`FININTEL_ALLOW_REMOTE_SETUP=1`) |
 
 ### Paid onboarding (first run)
 
@@ -144,8 +144,8 @@ there with the real owner email and a strong password. Setup creates the first
 business and signs you in.
 
 Once the owner exists, `/setup` redirects to `/login`; the setup flag has no
-further effect. For hygiene, set `ARTHIVIO_ALLOW_REMOTE_SETUP=0` (or remove it)
-and redeploy after setup. Do **not** set `ARTHIVIO_SEED_DEMO=1` on a real
+further effect. For hygiene, set `FININTEL_ALLOW_REMOTE_SETUP=0` (or remove it)
+and redeploy after setup. Do **not** set `FININTEL_SEED_DEMO=1` on a real
 deployment: it would insert synthetic demo books into the persistent database.
 
 This keeps the existing SQLite application and avoids a database migration. The
@@ -160,8 +160,8 @@ SQLite, not a client/server database.
 ## 2. Run the container locally
 
 ```powershell
-docker build -t arthivio-demo .
-docker run --rm -p 8000:8000 -v arthivio-data:/app/data arthivio-demo
+docker build -t finintel-demo .
+docker run --rm -p 8000:8000 -v finintel-data:/app/data finintel-demo
 ```
 
 Then open `http://127.0.0.1:8000/login`.
@@ -171,11 +171,11 @@ Then open `http://127.0.0.1:8000/login`.
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `8000` | HTTP port; Render sets this automatically |
-| `ARTHIVIO_HOST` | `127.0.0.1` | Use `0.0.0.0` inside a container or on a trusted LAN |
-| `ARTHIVIO_DB` | `data/arthivio.db` | SQLite path; `/app/data/arthivio.db` in the image |
-| `ARTHIVIO_DEMO_AUTOLOGIN` | unset | Keep unset/`0` on any public host |
-| `ARTHIVIO_SEED_DEMO` | `1` in the container | Set `0` on a real deployment so `/setup` creates the owner instead of synthetic demo books |
-| `ARTHIVIO_ALLOW_REMOTE_SETUP` | unset | Set `1` only for the first paid owner creation; remove it after setup |
+| `FININTEL_HOST` | `127.0.0.1` | Use `0.0.0.0` inside a container or on a trusted LAN |
+| `FININTEL_DB` | `data/finintel.db` | SQLite path; `/app/data/finintel.db` in the image |
+| `FININTEL_DEMO_AUTOLOGIN` | unset | Keep unset/`0` on any public host |
+| `FININTEL_SEED_DEMO` | `1` in the container | Set `0` on a real deployment so `/setup` creates the owner instead of synthetic demo books |
+| `FININTEL_ALLOW_REMOTE_SETUP` | unset | Set `1` only for the first paid owner creation; remove it after setup |
 
 ## 4. What the demo does and does not prove
 

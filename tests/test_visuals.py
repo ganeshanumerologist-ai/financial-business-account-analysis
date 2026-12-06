@@ -17,7 +17,7 @@ class VisualGalleryTest(unittest.TestCase):
         db.init_db(self.conn)
         seed_demo(self.conn)
         self.tenant = self.conn.execute(
-            "SELECT * FROM tenant WHERE slug='arthivio-demo'").fetchone()
+            "SELECT * FROM tenant WHERE slug='finintel-demo'").fetchone()
 
     def tearDown(self):
         self.conn.close()

@@ -23,7 +23,7 @@ from app import db, security, server
 class FirstRunTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.mkdtemp(prefix="arthivio-first-run-")
+        cls.tmp = tempfile.mkdtemp(prefix="finintel-first-run-")
         cls.db_path = os.path.join(cls.tmp, "first-run.db")
         cls.old_db_path = server.DB_PATH
         server.DB_PATH = cls.db_path

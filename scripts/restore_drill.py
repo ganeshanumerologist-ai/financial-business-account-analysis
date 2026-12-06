@@ -2,13 +2,13 @@
 
 This is deliberately a copy-based drill. It never restores over the live
 database. It takes an online backup, verifies it, copies it to a scratch
-database, starts a second ARTHIVIO process against that copy, logs in and reads
+database, starts a second FinIntel process against that copy, logs in and reads
 a report page, then stops the process. The elapsed time is the measured RTO for
 this machine.
 
 Usage:
     python scripts/restore_drill.py
-    python scripts/restore_drill.py --db data/arthivio-trial.db --email owner@arthivio.test
+    python scripts/restore_drill.py --db data/finintel-trial.db --email owner@finintel.test
 """
 from __future__ import annotations
 
@@ -75,10 +75,12 @@ def login_and_read(base: str, email: str, password: str) -> tuple[bool, bool, st
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Measured ARTHIVIO restore drill")
-    parser.add_argument("--db", default=os.environ.get("ARTHIVIO_DB", os.path.join("data", "arthivio.db")))
-    parser.add_argument("--email", default="owner@arthivio.test")
-    parser.add_argument("--password", default="ArthivioDemo!2026")
+    parser = argparse.ArgumentParser(description="Measured FinIntel restore drill")
+    parser.add_argument("--db", default=(os.environ.get("FININTEL_DB")
+                                        or os.environ.get("ARTHIVIO_DB")
+                                        or os.path.join("data", "finintel.db")))
+    parser.add_argument("--email", default="owner@finintel.test")
+    parser.add_argument("--password", default="FinIntelDemo!2026")
     parser.add_argument("--keep", action="store_true", help="keep the scratch restore folder")
     args = parser.parse_args()
 
@@ -87,7 +89,7 @@ def main() -> int:
         print(f"Database not found: {db_path}")
         return 2
 
-    scratch = tempfile.mkdtemp(prefix="arthivio-restore-drill-")
+    scratch = tempfile.mkdtemp(prefix="finintel-restore-drill-")
     started = time.perf_counter()
     result = backup.create_backup(db_path, scratch)
     backup_seconds = time.perf_counter() - started
@@ -112,13 +114,13 @@ def main() -> int:
     base = f"http://127.0.0.1:{port}"
     env = os.environ.copy()
     env.update({
-        "ARTHIVIO_DB": restored,
-        "ARTHIVIO_HOST": "127.0.0.1",
+        "FININTEL_DB": restored,
+        "FININTEL_HOST": "127.0.0.1",
         "PORT": str(port),
-        "ARTHIVIO_SEED_DEMO": "0",
-        "ARTHIVIO_DEMO_AUTOLOGIN": "0",
-        "ARTHIVIO_BACKUP_DIR": os.path.join(scratch, "backups"),
-        "ARTHIVIO_LOG_DIR": os.path.join(scratch, "logs"),
+        "FININTEL_SEED_DEMO": "0",
+        "FININTEL_DEMO_AUTOLOGIN": "0",
+        "FININTEL_BACKUP_DIR": os.path.join(scratch, "backups"),
+        "FININTEL_LOG_DIR": os.path.join(scratch, "logs"),
     })
     proc = subprocess.Popen(
         [sys.executable, "-m", "app.server"],

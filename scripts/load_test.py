@@ -1,4 +1,4 @@
-"""Small stdlib load test for the ARTHIVIO demo.
+"""Small stdlib load test for the FinIntel demo.
 
 Each simulated user logs in once, then reads a fixed set of pages and one CSV
 export. The test is read-only: it never posts an invoice, journal or payment.
@@ -72,13 +72,13 @@ def percentile(values: list[float], fraction: float) -> float:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Read-only ARTHIVIO load test")
+    parser = argparse.ArgumentParser(description="Read-only FinIntel load test")
     parser.add_argument("--base", default="http://127.0.0.1:8010")
     parser.add_argument("--users", type=int, default=10)
     parser.add_argument("--requests", type=int, default=3,
                         help="page loops per simulated user")
-    parser.add_argument("--email", default="owner@arthivio.test")
-    parser.add_argument("--password", default="ArthivioDemo!2026")
+    parser.add_argument("--email", default="owner@finintel.test")
+    parser.add_argument("--password", default="FinIntelDemo!2026")
     args = parser.parse_args()
 
     base = args.base.rstrip("/")

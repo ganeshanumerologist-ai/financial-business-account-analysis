@@ -56,7 +56,7 @@ class ExcelWorkbookTest(unittest.TestCase):
             self.assertIn(name, wb.sheetnames)
         self.assertGreaterEqual(len(wb["Monthly"]._charts), 2)
         self.assertGreaterEqual(len(wb["Expense Breakdown"]._charts), 1)
-        self.assertEqual(wb["Cover"]["B2"].value, "ARTHIVIO")
+        self.assertEqual(wb["Cover"]["B2"].value, "FinIntel")
         self.assertIn("posted journal", wb["Cover"]["A21"].value.lower())
         self.assertIn("No estimate or forecast", wb["Read Me"]["B11"].value)
 
@@ -139,7 +139,7 @@ class ExcelWorkbookTest(unittest.TestCase):
             excel.build_workbook(self.conn, self.tenant, "not-a-date", "2026-06-30")
         self.assertEqual(ctx.exception.code, "BAD_DATE")
         self.assertEqual(excel.filename(self.tenant, "2026-06-30"),
-                         "arthivio-excel-co-actuals-2026-06-30.xlsx")
+                         "finintel-excel-co-actuals-2026-06-30.xlsx")
 
 
 if __name__ == "__main__":

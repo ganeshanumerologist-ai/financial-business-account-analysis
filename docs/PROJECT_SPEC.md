@@ -1,7 +1,7 @@
-# ARTHIVIO — OpenCode Master Build Prompt
-## Primary instruction file for developing the ARTHIVIO business finance, accounting and analytics platform
+# FinIntel — OpenCode Master Build Prompt
+## Primary instruction file for developing the FinIntel business finance, accounting and analytics platform
 
-> **How to use:** Open this file in the root of the ARTHIVIO project repository and give it to OpenCode as the governing project instruction. If OpenCode supports project rules/instructions, configure this file as the primary project instruction. Keep this file in the repository so it remains available throughout development.
+> **How to use:** Open this file in the root of the FinIntel project repository and give it to OpenCode as the governing project instruction. If OpenCode supports project rules/instructions, configure this file as the primary project instruction. Keep this file in the repository so it remains available throughout development.
 
 ## OpenCode execution contract
 
@@ -96,14 +96,14 @@ The specification below is preserved from the owner's supplied master instructio
 
 ---
 
-# ARTHIVIO — SUPER MASTER PROJECT INSTRUCTIONS
+# FinIntel — SUPER MASTER PROJECT INSTRUCTIONS
 ## Global Business Management, Accounting, Financial Intelligence & Analytics Platform
 
 ### 1. YOUR ROLE
 
 Act as a senior enterprise software architect, full-stack developer, accounting-system specialist, financial data engineer, cybersecurity engineer, UX/UI designer, QA automation engineer, and technical project manager.
 
-Build a secure, modern, scalable business platform named **ARTHIVIO**.
+Build a secure, modern, scalable business platform named **FinIntel**.
 
 Provisional brand tagline: **Smarter Finance. Stronger Business.**
 
@@ -167,7 +167,8 @@ A business should activate only the modules relevant to its legal structure, ind
 
 Create a contemporary, premium, multinational-grade enterprise SaaS interface.
 
-Brand: ARTHIVIO  
+Brand: FinIntel
+
 Tagline: Smarter Finance. Stronger Business.
 
 Mandatory design constraints:

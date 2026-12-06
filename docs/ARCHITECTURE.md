@@ -1,4 +1,4 @@
-# ARTHIVIO — Architecture
+# FinIntel — Architecture
 
 | Field | Value |
 |---|---|
@@ -312,7 +312,7 @@ invoice id returns 404.
 - document counts and warnings (missing supplier GSTIN, B2C invoices, missing HSN)
 
 `/export/gstr1.csv` writes one UTF-8-BOM CSV with a `Section` column and `TOTAL` / `CN TOTAL`
-rows. `/export/gstr1.json` writes `arthivio-gstr1-working-v1` with amounts as exact INR
+rows. `/export/gstr1.json` writes `finintel-gstr1-working-v1` with amounts as exact INR
 decimal **strings** (no binary floats) plus `amount_unit`, `note` and `warnings`. Neither file
 claims to be an uploaded or filed return.
 
@@ -406,7 +406,7 @@ The route is `/reports/gstr3b?month=YYYY-MM`; CSV is `/export/gstr3b.csv?month=Y
 
 `security.py` adds `member_invite`, invite creation/acceptance/revocation, member listing, role
 changes and status changes. Invite tokens are random bearer secrets; only SHA-256 hashes are
-stored. New emails create a password (12+ characters); existing ARTHIVIO users verify their
+stored. New emails create a password (12+ characters); existing FinIntel users verify their
 current password. Acceptance runs in one `BEGIN IMMEDIATE` transaction so a failed membership
 insert cannot leave an orphan user. Suspending/removing a member revokes all that member's
 sessions; the owner role is protected and self role/status changes are rejected.
@@ -467,8 +467,8 @@ the dashboard with a white topbar, neutral charcoal ink and one of the four per-
 no signed-in app chrome uses navy. The landing page stays dark in every variant and never follows
 the workspace's light palette.
 
-`GET /demo` is gated by `ARTHIVIO_DEMO_AUTOLOGIN=1` and a loopback source check. It creates a
-normal server session for `ARTHIVIO_DEMO_EMAIL` through `security.create_session`, writes an
+`GET /demo` is gated by `FININTEL_DEMO_AUTOLOGIN=1` and a loopback source check. It creates a
+normal server session for `FININTEL_DEMO_EMAIL` through `security.create_session`, writes an
 `auth.demo_login` audit event, and redirects to `/`. Disabled or non-loopback requests receive a
 plain 404. `dev.ps1 -Demo` sets the flag; without it the runner removes the variable. This is a
 local convenience, not a hosted authentication bypass.
@@ -559,7 +559,7 @@ posting, duplicate detection and audit rules; the converter never posts and neve
 - Multipart uploads are parsed in-process without the removed `cgi` module. File parts are held only
   for the request; no upload is written to disk or object storage. CSRF remains required on every
   POST.
-- The server's default bind is still `127.0.0.1`; `ARTHIVIO_HOST` is an explicit opt-in.
+- The server's default bind is still `127.0.0.1`; `FININTEL_HOST` is an explicit opt-in.
 
 ### 17.4 Deliberate limits
 
@@ -624,12 +624,12 @@ the stock and advanced operational reports are exported as three-decimal strings
 `/setup` exists only while the `user` table is empty. `security.create_owner()` creates the tenant,
 default chart of accounts, user and owner membership inside one `BEGIN IMMEDIATE` transaction, and
 re-checks the empty condition inside the transaction. The route is local-only unless
-`ARTHIVIO_ALLOW_REMOTE_SETUP=1` is set, and the POST requires a setup CSRF cookie plus hidden token.
+`FININTEL_ALLOW_REMOTE_SETUP=1` is set, and the POST requires a setup CSRF cookie plus hidden token.
 Once one user exists, `/setup` redirects to `/login`; it cannot create a second owner.
 
 ### 19.2 Offline package
 
-`scripts/build_windows_portable.py` assembles `dist/ARTHIVIO-Offline` from:
+`scripts/build_windows_portable.py` assembles `dist/FinIntel-Offline` from:
 
 - the official Python 3.14.6 embeddable runtime,
 - `app/`, `docs/`, `scripts/`, `README.md` and `requirements.txt`,
@@ -638,8 +638,8 @@ Once one user exists, `/setup` redirects to `/login`; it cannot create a second 
 
 The embeddable runtime gets a `python314._pth` listing the stdlib ZIP, `Lib\site-packages` and the
 package root. The build runs an embedded import test before reporting success. The launcher sets
-`ARTHIVIO_DB`, `ARTHIVIO_BACKUP_DIR` and `ARTHIVIO_LOG_DIR` inside the package, detects an existing
-ARTHIVIO instance on the chosen port, and opens the browser.
+`FININTEL_DB`, `FININTEL_BACKUP_DIR` and `FININTEL_LOG_DIR` inside the package, detects an existing
+FinIntel instance on the chosen port, and opens the browser.
 
 ### 19.3 Backup boundary
 
@@ -839,7 +839,7 @@ adds two repeatable operational checks.
 - `Handler._security_headers()` is the single source of truth for HTML, JSON, static and export
   responses. It sends CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`.
-- `Handler._is_https()` reads `X-Forwarded-Proto` (or `ARTHIVIO_SECURE_COOKIES=1`). HSTS is sent
+- `Handler._is_https()` reads `X-Forwarded-Proto` (or `FININTEL_SECURE_COOKIES=1`). HSTS is sent
   only for HTTPS. `Handler._cookie_secure()` adds `Secure` to session, setup and theme cookies
   behind HTTPS; local HTTP login still works.
 - `scripts/restore_drill.py` takes an online backup, verifies it, copies it to a scratch database,

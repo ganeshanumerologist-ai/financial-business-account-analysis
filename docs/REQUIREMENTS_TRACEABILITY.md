@@ -1,4 +1,4 @@
-# ARTHIVIO — Requirements Traceability
+# FinIntel — Requirements Traceability
 
 | Field | Value |
 |---|---|
@@ -316,7 +316,7 @@ accounting data.
 | Reports in one dropdown | **Verified** | Reports holds Trial Balance, P&L, Balance Sheet, AR/AP Ageing, GST Summary & GSTR-1, GSTR-3B Working and GSTR-2B; no Tax Returns heading |
 | Permission matrix | **Verified** | `account.manage` for owner/admin/accountant; read-only denied; `test_readonly_cannot_manage_accounts` |
 | Dashboard cash includes all banks | **Verified** | KPI sums cash 1000 and every linked bank account; `TestAccountManagement` and browser check |
-| Zoho-style workflow grouping | **Verified** | transactions, entries, books, reports, masters and settings remain separate; visual design is ARTHIVIO's own, not a Zoho clone (D-025) |
+| Zoho-style workflow grouping | **Verified** | transactions, entries, books, reports, masters and settings remain separate; visual design is FinIntel's own, not a Zoho clone (D-025) |
 | Shared UI palette / no navy | **Verified** | signed-in workspace uses a white topbar, neutral charcoal ink `#212529`, a light page and the electric-blue/cyan/green default family; no navy token remains in app CSS; the public landing hero stays dark, is slightly lighter than the original navy and has a page-level four-colour picker; `test_37`, browser checks in `RUN-2026-10-27-01` (D-031, D-032) |
 | User-selectable colour themes | **Verified** | **Settings → Appearance** offers Ocean Blue, Emerald Green, Royal Violet and Warm Sunset; the choice is stored per user in additive `user.theme`, CSRF-protected and audited as `user.theme_updated`; dashboard, sign-in page and invoice print follow the saved palette; `test_38`, `RUN-2026-10-27-01` (D-031) |
 | Public landing colour choice | **Verified** | the dark landing hero is slightly lighter than the original navy and offers four dark variants (Ocean, Emerald, Violet, Sunset) through the visible Colour picker; `/home?theme=<key>` validates the key, sets the non-sensitive `ui_theme` cookie, redirects and falls back to Ocean; page-level only, never writes `user.theme`; `test_37`, `test_38`, `RUN-2026-10-27-01` (D-032) |
@@ -394,7 +394,7 @@ accounting data.
 |---|---|---|
 | First-run owner setup | **Verified** | `/setup` appears only while the user table is empty; local-only guard; setup CSRF cookie; one atomic tenant/chart/user/owner transaction; permanent closure after first owner; `tests/test_first_run.py` (6) |
 | Empty-install login flow | **Verified** | `/login` redirects to `/setup` before the first user and returns to sign-in afterwards |
-| Offline Windows package | **Verified on this machine** | embedded Python 3.14.6, `openpyxl` 3.1.5, local SQLite; `dist/ARTHIVIO-Offline` and ZIP; embedded import, `/health`, setup and dashboard smoke-tested |
+| Offline Windows package | **Verified on this machine** | embedded Python 3.14.6, `openpyxl` 3.1.5, local SQLite; `dist/FinIntel-Offline` and ZIP; embedded import, `/health`, setup and dashboard smoke-tested |
 | External-drive backup | **Verified on this machine** | verified local backup, SHA-256-matched copy, read-only re-verification, optional pruning |
 | Offline launcher and autostart | **Implemented** | free-port choice, duplicate-instance detection, package-local data/backup/log paths, desktop and Windows Startup shortcuts |
 | Windows installer / service / signing | **Not implemented** | no MSI, Windows service, code signing, clean-machine test or antivirus reputation check |
@@ -412,7 +412,7 @@ accounting data.
 | Correction atomicity and guards | **Verified** | invalid/unbalanced replacement rolls back the reversal; reason required; non-manual and cross-tenant entries rejected; original remains posted |
 | Edit/Reverse visibility | **Verified** | ledger, day book, cash book, bank book and entry pages show actions for manual rows under `journal.post` + `ledger.reverse`; source documents open their own page |
 | Fresh business / test books | **Verified** | owner-only `/businesses/create` creates a separate tenant with standard chart and zero entries, creator becomes owner, `business.created` audit, session switches to empty ledger |
-| Offline package 0.15 | **Verified on this machine** | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.15.zip`; embedded runtime import, `/health` and setup page smoke-tested |
+| Offline package 0.15 | **Verified on this machine** | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.15.zip`; embedded runtime import, `/health` and setup page smoke-tested |
 | Source-document in-place editing | **Not implemented** | invoices, bills, receipts and credit/debit notes keep their existing correction paths; no overwrite |
 | Approval workflow / bulk correction | **Not implemented** | no correction approval step, edit-history UI beyond audit log, or bulk correction |
 | Mobile / accessibility / load / security review | **Not verified** | no real phone, screen-reader, contrast, cross-browser, 4K, load, penetration or independent accounting review for Build 0.15 |
@@ -427,7 +427,7 @@ accounting data.
 | Credit-risk report | **Verified** | R-706 credit-limit utilisation combines open posted receivables with customer master limits and flags over-limit/no-limit customers; it never blocks a sale |
 | Journal exception report | **Verified** | R-110 detects debit/credit differences, fewer than two lines, zero-value entries and duplicate line numbers without repairing them; malformed-entry test proves detection |
 | Report coverage | **38 of 66** | 28 prior working reports plus ten Build 0.16 reports; 1 partial and 27 planned remain |
-| Offline package 0.16 | **Verified on this machine** | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.16.zip`; embedded runtime import and `/health` smoke-tested |
+| Offline package 0.16 | **Verified on this machine** | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.16.zip`; embedded runtime import and `/health` smoke-tested |
 | Manual stock adjustment / historical cost | **Not implemented** | stock report uses document movements and current item cost; product margin is labelled as an estimate |
 | Mobile / accessibility / load / security review | **Not verified** | no real phone, screen-reader, contrast, cross-browser, 4K, load, penetration or independent accounting review for Build 0.16 |
 
@@ -456,7 +456,7 @@ accounting data.
 | Revenue forecast | **Verified as a labelled forecast** | R-1002 fits a least-squares line to monthly actual net revenue and keeps forecast rows separate from actual rows; `test_revenue_forecast_separates_actuals_and_forecast` |
 | Anomaly digest | **Verified as a review aid** | R-1003 lists deterministic review prompts for journal structure, large entries, duplicates, backdating, negative stock and 90+ day receivables; not a fraud finding; `test_anomaly_digest_returns_review_prompts` |
 | Report coverage | **57 of 66** | 38 prior working reports plus nineteen Build 0.17 reports; 0 partial and 9 planned remain |
-| Offline package 0.17 | **Verified on this machine** | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.17.zip`; embedded runtime import and `/health` smoke-tested |
+| Offline package 0.17 | **Verified on this machine** | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.17.zip`; embedded runtime import and `/health` smoke-tested |
 | Historical cost / batch / job costing | **Not implemented** | stock adjustments and valuation use current moving weighted-average cost; FIFO, batch/expiry, job/project, WIP and cost-centre models remain future work |
 | Mobile / accessibility / load / security review | **Not verified** | no real phone, screen-reader, contrast, cross-browser, 4K, load, penetration or independent accounting review for Build 0.17 |
 
@@ -471,7 +471,7 @@ accounting data.
 | Idempotent posting | **Verified** | posting the same draft twice returns the same posted invoice with one journal and one stock movement; `test_post_draft_is_idempotent` |
 | R-204 unposted / draft entries | **Verified for draft sales invoices** | `/reports/draft-entries` lists drafts with age, value and 0-7 / 8-30 / 31-60 / 60+ buckets; `/export/draft-entries.csv` exports the same rows; `test_draft_entries_report_only_unposted_invoices_with_age` |
 | Report coverage | **58 of 66** | 57 prior working reports plus R-204; 0 partial and 8 planned remain |
-| Offline package 0.18 | **Verified on this machine** | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.18.zip`; embedded runtime import and `/health` returned `ok` |
+| Offline package 0.18 | **Verified on this machine** | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.18.zip`; embedded runtime import and `/health` returned `ok` |
 | Draft bills / draft journals | **Not implemented** | `journal_entry.status` has no draft state and `bill.status` supports only posted and void; R-204 covers draft sales invoices only |
 | Draft line editing / approval | **Not implemented** | void and recreate a draft; there is no in-place line editor or second-person approval workflow |
 | Mobile / accessibility / load / security review | **Not verified** | no real phone, screen-reader, contrast, cross-browser, 4K, load, penetration or independent accounting review for Build 0.18 |
@@ -493,7 +493,7 @@ accounting data.
 | R-902 Department / Branch P&L | **Verified as tagged-journal reporting** | department/branch contribution with scope filter and explicit unallocated row; no automatic recharge; `test_project_costing_and_dimension_pnl_are_tagged_only` |
 | R-1004 Consolidated Multi-Company | **Verified as a read-only working paper** | owner/admin-accessible businesses only; intercompany-flagged journals excluded from combined totals and reported separately; no automatic matching; `test_consolidated_summary_excludes_intercompany_entries` |
 | Report coverage | **66 of 66** | 58 prior working reports plus R-508, R-601 to R-605, R-902 and R-1004; 0 partial and 0 planned |
-| Offline package 0.19 | **Verified on this machine** | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.19.zip`; embedded runtime import and `/health` returned `ok` |
+| Offline package 0.19 | **Verified on this machine** | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.19.zip`; embedded runtime import and `/health` returned `ok` |
 | Dimension tags on documents | **Not implemented** | invoice, bill, receipt and payment forms do not expose a dimension selector; only manual journal lines do |
 | Automatic allocation / elimination | **Not implemented** | no allocation, recharge, timesheet, intercompany matching or elimination engine; unallocated rows are explicit |
 | Batch allocation / cost layers | **Not implemented** | batch register is manual; no batch-wise stock valuation, FIFO or historical cost layers |
@@ -513,7 +513,7 @@ accounting data.
 | Approval workflow | **Verified as optional** | `/approvals` requires `document.approve`; pending drafts are locked; approve, reject with reason, withdraw and void are audited |
 | Opening-balance correction | **Verified** | reverses the old opening journal and posts a replacement in one transaction; audit action `opening_balance.replace` |
 | Additive schema | **Verified** | four draft tables plus approval/replacement/void columns; no historical row rewritten |
-| Offline package 0.20 | **Verified on this machine** | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.20.zip`; embedded runtime import and `/health` returned `ok` |
+| Offline package 0.20 | **Verified on this machine** | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.20.zip`; embedded runtime import and `/health` returned `ok` |
 | In-place posted editing | **Not implemented** | correction is always reversal + replacement; the original stays visible as void |
 | Automatic note creation | **Not implemented** | the user must raise a credit or debit note separately when replacement is blocked |
 | Multi-step approval routing | **Not implemented** | the queue is a single optional maker-checker step, not amount/department routing |
@@ -524,11 +524,11 @@ accounting data.
 | Requirement area | Status | Evidence |
 |---|---|---|
 | Security response headers | **Verified** | CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy` on HTML, JSON, static and export responses; `test_security_headers_and_secure_cookie` |
-| Conditional HSTS | **Verified** | sent only when `X-Forwarded-Proto: https` or `ARTHIVIO_SECURE_COOKIES=1`; absent on plain local HTTP |
+| Conditional HSTS | **Verified** | sent only when `X-Forwarded-Proto: https` or `FININTEL_SECURE_COOKIES=1`; absent on plain local HTTP |
 | Secure cookies | **Verified** | session, setup and theme cookies gain `Secure` behind HTTPS; `HttpOnly` and `SameSite=Lax` retained |
 | Measured restore drill | **Verified on this machine** | `scripts/restore_drill.py`: backup 0.172 s, total restore + health + login + report 1.44 s, integrity and foreign keys OK |
 | Read-only load test | **Verified on this machine** | `scripts/load_test.py`: 10 users, 3 page loops, 190 requests, 0 errors, 21.1 req/s, p50 83.4 ms, p95 1229.7 ms |
-| Offline package 0.21 | **Verified on this machine** | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.21.zip`; embedded runtime import and `/health` returned `ok` |
+| Offline package 0.21 | **Verified on this machine** | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.21.zip`; embedded runtime import and `/health` returned `ok` |
 | Independent security review | **Not verified** | no third-party penetration test or security audit for Build 0.21 |
 | Production load test | **Not verified** | single-machine read-only smoke load only; no write contention, WAN latency or multi-hour traffic |
 | Large-database restore | **Not verified** | copy-based drill on a small trial database; no large production restore with measured RPO/RTO |
@@ -546,7 +546,7 @@ accounting data.
 | Actuals-only dashboards | **Verified** | every value comes from `analytics.overview`; no estimate or forecast |
 | EN/HI labels | **Verified on the saved-dashboard surface** | English/Hindi headings, metric names, period names and chart legends; not a full-app translation |
 | Dashboard tests | **Verified** | `tests/test_dashboards.py` (6 tests) and `test_54_saved_dashboards`; full suite **339 tests, OK**, 45.737 s |
-| Offline package 0.22 | **Verified on this machine** | `dist\ARTHIVIO-Offline`, `dist\ARTHIVIO-Offline-0.22.zip`; embedded runtime import and `/health` returned `ok` |
+| Offline package 0.22 | **Verified on this machine** | `dist\FinIntel-Offline`, `dist\FinIntel-Offline-0.22.zip`; embedded runtime import and `/health` returned `ok` |
 | Line-level drill-down | **Not verified** | KPI cards open the underlying report with the same dates; a dedicated transaction-level drill-down page is pending |
 | Dimension/party filters | **Not verified** | not yet available on saved dashboards |
 | Full template library | **Not verified** | five starting templates are live; the ~150-template library is not built |

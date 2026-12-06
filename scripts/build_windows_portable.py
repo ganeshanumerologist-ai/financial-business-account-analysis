@@ -1,6 +1,6 @@
 """Build the self-contained Windows offline package.
 
-The package contains the official Python embeddable runtime, the ARTHIVIO app,
+The package contains the official Python embeddable runtime, the FinIntel app,
 openpyxl and the Windows launchers. The target machine does not need Python,
 Node, a database server, or internet access.
 
@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIST_ROOT = ROOT / "dist"
 CACHE = ROOT / "build-cache"
-APP_NAME = "ARTHIVIO-Offline"
+APP_NAME = "FinIntel-Offline"
 PYTHON_VERSION = "3.14.6"
 PYTHON_ZIP = f"python-{PYTHON_VERSION}-embed-amd64.zip"
 PYTHON_URL = f"https://www.python.org/ftp/python/{PYTHON_VERSION}/{PYTHON_ZIP}"
@@ -116,32 +116,32 @@ def build(do_zip: bool) -> Path:
 
     version = app_version()
     (target / "VERSION.txt").write_text(
-        f"ARTHIVIO offline edition\nBuild {version}\n"
+        f"FinIntel offline edition\nBuild {version}\n"
         f"Python runtime {PYTHON_VERSION} (embeddable)\n",
         encoding="utf-8",
     )
     (target / "README-OFFLINE.txt").write_text(
-        f"""ARTHIVIO OFFLINE EDITION - Build {version}
+        f"""FinIntel OFFLINE EDITION - Build {version}
 ==========================================
 
 No Python installation and no internet connection are needed.
 
 FIRST RUN
-1. Double-click "Start ARTHIVIO.bat".
+1. Double-click "Start FinIntel.bat".
 2. The browser opens at http://127.0.0.1:8000/.
 3. Create your business and owner login on the first-run page.
    Use a password of 12 or more characters.
 
 EVERYDAY USE
-- Start: double-click "Start ARTHIVIO.bat" or the desktop shortcut.
-- Stop: close the ARTHIVIO server window.
+- Start: double-click "Start FinIntel.bat" or the desktop shortcut.
+- Stop: close the FinIntel server window.
 - Data: the "data" folder. Do not delete it.
 - Logs: the "logs" folder. Share the error ID with support if something fails.
-- Backups: use "Backup ARTHIVIO.bat" and choose a folder on an external drive.
+- Backups: use "Backup FinIntel.bat" and choose a folder on an external drive.
   The backup is verified before and after copying.
 
 OPTIONAL AUTOSTART
-- Run "Install autostart.bat" to add a desktop shortcut and start ARTHIVIO
+- Run "Install autostart.bat" to add a desktop shortcut and start FinIntel
   minimized at Windows login. Run "Remove autostart.bat" to undo it.
 
 IMPORTANT
@@ -159,7 +159,7 @@ IMPORTANT
         [str(runtime / "python.exe"), "-c",
          "import openpyxl, sqlite3; from app import server; "
          "print('openpyxl', openpyxl.__version__); "
-         "print('arthivio', server.APP_VERSION)"],
+         "print('finintel', server.APP_VERSION)"],
         cwd=target, capture_output=True, text=True, timeout=120)
     if test.returncode != 0:
         print(test.stdout)
@@ -182,7 +182,7 @@ IMPORTANT
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build the ARTHIVIO Windows offline package")
+    parser = argparse.ArgumentParser(description="Build the FinIntel Windows offline package")
     parser.add_argument("--zip", action="store_true", help="Also create a ZIP archive")
     args = parser.parse_args()
     build(args.zip)

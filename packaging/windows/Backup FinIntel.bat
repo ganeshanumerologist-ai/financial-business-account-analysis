@@ -1,11 +1,11 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title ARTHIVIO - backup to external drive
-echo ARTHIVIO backup
+title FinIntel - backup to external drive
+echo FinIntel backup
 echo.
 echo Enter the backup folder on your external drive.
-echo Example: E:\ARTHIVIO-Backups
+echo Example: E:\FinIntel-Backups
 echo.
 set /p DEST=Folder: 
 if "%DEST%"=="" (

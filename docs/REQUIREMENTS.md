@@ -1,4 +1,4 @@
-# ARTHIVIO — Requirements
+# FinIntel — Requirements
 
 | Field | Value |
 |---|---|

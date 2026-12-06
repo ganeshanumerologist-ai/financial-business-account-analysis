@@ -1,4 +1,4 @@
-# ARTHIVIO — Bug Report
+# FinIntel — Bug Report
 
 | Field | Value |
 |---|---|
@@ -31,7 +31,7 @@ Get-ChildItem -Force -Recurse | Select-Object FullName, Length
 ```
 
 **Expected:** application source tree, manifest, tests, config, at minimum a runnable entry point.
-**Actual:** 2 files — `Arthivio Smarter Finance Dashboard.png`, `WhatsApp Image 2026-10-24 at 10.10.22 AM.jpeg`. No directories.
+**Actual:** 2 files — `FinIntel Smarter Finance Dashboard.png`, `WhatsApp Image 2026-10-24 at 10.10.22 AM.jpeg`. No directories.
 
 **Impact:** Software cannot be launched, so navigation, forms, calculations, imports/exports, reports, persistence and security cannot be verified. Zero features can be claimed as working.
 
@@ -109,7 +109,7 @@ Get-Command psql -ErrorAction SilentlyContinue       # nothing
 Spec §4 mandates: *"Do not use a large city image as the main visual element"*, *"Business dashboards, modern data visualizations and a restrained growth motif should be the main visual focus"*, and a warm-ivory ground (`#F7F5EF`). Both mockups use a full-bleed dusk **city skyline photograph** as the dominant hero, with white as the page ground and the ivory palette unused.
 
 **Reproduction**
-1. Open `Arthivio Smarter Finance Dashboard.png`.
+1. Open `FinIntel Smarter Finance Dashboard.png`.
 2. Observe hero: photograph occupies roughly the top half, skyline + globe + light-streak motif.
 3. Compare against spec §4 constraints.
 
@@ -128,7 +128,7 @@ Spec §4 mandates: *"Do not use a large city image as the main visual element"*,
 |---|---|
 | Severity | **High** |
 | Area | Legal / marketing integrity |
-| Status | Open ? mitigated in the local prototype |
+| Status | **Fixed in Build 0.26 hotfix 9** (2026-11-13) |
 
 **Description**
 Both mockups display: **"50,000+ Happy Businesses"**, **"120+ Countries"**, **"99.99% Uptime"**, **"Trusted by Businesses Worldwide"**, and a logos/"Retail · Manufacturing · …" trust bar. Spec §5 forbids publishing unsupported customer counts, uptime percentages or performance claims; §2.8 forbids fabricating results.
@@ -182,11 +182,11 @@ python -c "<parse PNG IHDR / JPEG SOF>"   # PNG 1536x1024 · JPEG 1536x1024
 | Status | Open |
 
 **Description**
-The 763-line master spec resides at `$env:USERPROFILE\Downloads\ARTHIVIO_OpenCode_Master_Build_Prompt_WITH_RULES.md`, outside the project. Two byte-identical copies exist (same SHA-256), so there is no version conflict today — but if Downloads is cleaned or the machine changes, the source of truth is lost, and any future edit to one copy diverges silently.
+The 763-line master spec resides at `$env:USERPROFILE\Downloads\FinIntel_OpenCode_Master_Build_Prompt_WITH_RULES.md`, outside the project. Two byte-identical copies exist (same SHA-256), so there is no version conflict today — but if Downloads is cleaned or the machine changes, the source of truth is lost, and any future edit to one copy diverges silently.
 
 **Reproduction**
 ```powershell
-Get-FileHash "$env:USERPROFILE\Downloads\ARTHIVIO_OpenCode_Master_Build_Prompt_WITH_RULES.md" -Algorithm SHA256
+Get-FileHash "$env:USERPROFILE\Downloads\FinIntel_OpenCode_Master_Build_Prompt_WITH_RULES.md" -Algorithm SHA256
 ```
 
 **Expected:** spec committed inside the repo, versioned.
@@ -234,7 +234,7 @@ The two mockups are near-identical but differ in numbers: "Business Performance"
 The owner stated that the prompt/rules, a Git repository, and a home-page theme had been copied into `D:\financial business account data analysis`. Verification across three independent sources found none of them:
 
 1. **Local disk** — recursive listing: only the 2 PNG/JPEG mockups and the 7 audit documents created by this audit. No HTML/CSS/JS/TS files, no `.git`.
-2. **Machine-wide search** — no recent theme files anywhere outside an unrelated numerology website (`$env:USERPROFILE\Documents\Default Project`, remote `ganesha_num.git`, last changed 2026-10-18). No portable ARTHIVIO copy.
+2. **Machine-wide search** — no recent theme files anywhere outside an unrelated numerology website (`$env:USERPROFILE\Documents\Default Project`, remote `ganesha_num.git`, last changed 2026-10-18). No portable FinIntel copy.
 3. **GitHub** — `ganeshanumerologist-ai/financial-business-account-analysis` exists, public, but contains **only a 144-byte README.md**. Two commits, both README-only. No code, no theme.
 
 **Reproduction**
@@ -365,9 +365,9 @@ The owner replaced the original mockups in the workspace. Current state, verifie
 
 | File | Format | Size | Status |
 |---|---|---|---|
-| `Arthivio Business Dashboard Hero.png` | PNG 1536x1024 | 2,011,950 B | **Canonical design reference**, tracked in git |
+| `FinIntel Business Dashboard Hero.png` | PNG 1536x1024 | 2,011,950 B | **Canonical design reference**, tracked in git |
 | `WhatsApp Image 2026-10-24 at 10.10.22 AM.jpeg` | JPEG 1536x1024 | 189,820 B | Retained as received; not tracked (historical attachment) |
-| `Arthivio Smarter Finance Dashboard.png` | PNG | - | Removed by owner; deletion committed |
+| `FinIntel Smarter Finance Dashboard.png` | PNG | - | Removed by owner; deletion committed |
 
 The spec still governs on conflicts (D-003). The single PNG remains a visual reference only; it is
 not shipped as a UI asset. B-009 stays open for the missing theme source and repository contents.
@@ -548,3 +548,58 @@ No new accounting defect was found. The build adds a public home page and a loca
 | G-18 | No hosted or authenticated public demo | **OPEN (deliberate)** | `/demo` is opt-in, loopback-only and synthetic; it is not exposed beyond `127.0.0.1` |
 | G-19 | Home page has no signup or pricing flow | **OPEN** | CTAs open the local demo or sign-in; no account creation, email verification or billing was added |
 | G-20 | No automated visual-regression suite | **OPEN** | home page verified manually and with Lighthouse; no screenshot diffing tool is installed |
+
+## Build 0.26 hotfix 9 status - 2026-11-13
+
+### B-005 - Public landing page published unsupported claims (fixed)
+
+**Symptom:** the public Firebase page and the server-rendered `/home` page still displayed
+`50,000+*`, `120+*`, `99.99%*`, `Trusted by Businesses Worldwide`, `100% Data Accuracy`,
+`Bank-level security` and `24/7 support`. These were explicitly marked "do not publish" in
+the earlier audit, but the page was reachable at the stable public link.
+
+**Fix:** both renderers now show only verifiable product statements: double-entry journals and
+audit trail, offline Windows edition, tenant isolation, GST working papers (not filed returns)
+and synthetic demo data. The public page carries a visible prototype note and no customer,
+uptime, security-grade or support-coverage claim. `test_00_public_landing_page` now asserts the
+honest copy and rejects the removed claims.
+
+### B-027 - Public page lacked crawl and social metadata (fixed)
+
+**Symptom:** the public page had a title and description but no canonical URL, Open Graph or
+Twitter metadata, structured data, favicon, web manifest, `robots.txt` or `sitemap.xml`. The
+static `/app` redirect was indexable and repeated the current quick-tunnel URL in every CTA.
+
+**Fix:** added canonical, Open Graph, Twitter card, `SoftwareApplication` JSON-LD, PNG/ICO logo and
+favicon, web manifest, `robots.txt`, `sitemap.xml`, a `404.html`, a 1200x630 social image and security
+headers in `firebase.json`. The static landing page now points all 16 CTAs at the stable
+`/app` entry point; only `firebase-public/app/index.html` contains the current quick-tunnel
+base URL, in one documented line. The redirect page is `noindex,nofollow`, preserves theme
+queries and has a no-JavaScript fallback. `test_00b_public_seo_and_static_redirect` covers the
+metadata, static assets, `/app` links and security headers.
+
+**Evidence:** full suite **360 tests, OK**, 51.452 s, Python 3.14.6, Windows; browser render of
+`/home` and the static Firebase page; `/app/` redirected to the live tunnel sign-in page.
+The remaining limit is unchanged: a Cloudflare quick tunnel still changes when this PC or the
+tunnel restarts, so the one base URL in `firebase-public/app/index.html` must be updated and
+the static site redeployed.
+
+### B-028 - Product still carried the old ARTHIVIO name and old logo (fixed)
+
+**Symptom:** page titles, the app topbar, login/setup pages, print headers, the public landing
+page, installer text, shortcuts, package names and documentation still used ARTHIVIO and the old
+inline SVG mark. The owner supplied the FinIntel logo and asked for the old name to be removed
+everywhere.
+
+**Fix:** all user-visible branding is FinIntel. The supplied logo is the official asset: full logo
+on sign-in/setup, cropped mark in the topbar and public nav, PNG/ICO icons and a regenerated
+1200x630 social image. Package and artifact names are `FinIntel-*`. Legacy `ARTHIVIO_*`
+environment variables, `data/arthivio.db`, old backup files and the old
+`%LOCALAPPDATA%\ARTHIVIO` folder are retained only for upgrade compatibility; the installer
+copies old data into `%LOCALAPPDATA%\FinIntel` without deleting the original.
+
+**Evidence:** full suite **360 tests, OK**, 51.452 s; live local pages and the deployed Firebase
+page had zero old-brand strings; `tester@arthivio.test` returned HTTP 401 while
+`tester@finintel.test` signed in; the rebuilt Setup EXE installed and reported `FinIntel 0.26`;
+the offline package and archive integrity checks passed. Final hashes are in
+`docs/TEST_RESULTS.md` section 51 and `SHA256SUMS.txt`.

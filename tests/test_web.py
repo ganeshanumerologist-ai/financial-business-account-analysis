@@ -33,7 +33,7 @@ from app.demo import DEMO_PASSWORD, seed_demo
 class WebTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.mkdtemp(prefix="arthivio-test-")
+        cls.tmp = tempfile.mkdtemp(prefix="finintel-test-")
         cls.db_path = os.path.join(cls.tmp, "test.db")
         server.DB_PATH = cls.db_path
         server.BACKUP_DIR = os.path.join(cls.tmp, "backups")
@@ -41,7 +41,7 @@ class WebTest(unittest.TestCase):
         conn = db.connect(cls.db_path)
         db.init_db(conn)
         seed_demo(conn)
-        cls.tenant_id = conn.execute("SELECT id FROM tenant WHERE slug='arthivio-demo'").fetchone()["id"]
+        cls.tenant_id = conn.execute("SELECT id FROM tenant WHERE slug='finintel-demo'").fetchone()["id"]
         cls.customer_id = conn.execute("SELECT id FROM customer WHERE tenant_id=? LIMIT 1", (cls.tenant_id,)).fetchone()["id"]
         cls.item_id = conn.execute("SELECT id FROM item WHERE tenant_id=? AND track_stock=1 LIMIT 1", (cls.tenant_id,)).fetchone()["id"]
         conn.close()
@@ -94,7 +94,7 @@ class WebTest(unittest.TestCase):
                 e.close()
 
     def post_multipart(self, path, fields: dict, files: dict):
-        boundary = "----arthivio-test-" + os.urandom(8).hex()
+        boundary = "----finintel-test-" + os.urandom(8).hex()
         chunks = []
         for name, value in fields.items():
             chunks.append(
@@ -138,7 +138,7 @@ class WebTest(unittest.TestCase):
         return m.group(1)
 
     def login(self):
-        status, body, _ = self.post("/login", {"email": "owner@arthivio.test", "password": DEMO_PASSWORD})
+        status, body, _ = self.post("/login", {"email": "owner@finintel.test", "password": DEMO_PASSWORD})
         self.assertEqual(status, 200)
         self.assertIn("Dashboard", body)
 
@@ -151,21 +151,64 @@ class WebTest(unittest.TestCase):
             self.assertEqual(r.status, 200)
             self.assertNotIn("/login", r.geturl())
         self.assertIn("Smarter Finance.", body)
-        self.assertIn("GLOBAL BUSINESS MANAGEMENT PLATFORM", body)
-        self.assertIn("Trusted by Businesses Worldwide", body)
-        self.assertIn("50,000+*", body)
-        self.assertIn("illustrative marketing metrics", body)
+        self.assertIn("FinIntel", body)
+        self.assertNotIn("ARTHIVIO", body)
+        self.assertIn("finintel-mark.png", body)
+        self.assertIn("OFFLINE-FIRST ACCOUNTING &amp; REPORTING", body)
+        self.assertIn("Balanced by design", body)
+        self.assertIn("Offline-first", body)
+        self.assertIn("Demo data only", body)
+        self.assertIn("synthetic demo data", body)
+        self.assertIn("not filed returns", body)
+        self.assertIn('rel="canonical"', body)
+        self.assertIn('property="og:title"', body)
+        self.assertIn('name="twitter:card"', body)
+        self.assertIn("application/ld+json", body)
         self.assertIn("Sign in", body)
-        self.assertIn("synthetic data", body)
+        self.assertNotIn("50,000+", body)
+        self.assertNotIn("99.99%", body)
+        self.assertNotIn("Trusted by Businesses Worldwide", body)
+        self.assertNotIn("Bank-level security", body)
         self.assertNotIn("None", body)
         self.assertNotIn("NaN", body)
+
+    def test_00b_public_seo_and_static_redirect(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        public = os.path.join(root, "firebase-public")
+        with open(os.path.join(public, "index.html"), encoding="utf-8") as f:
+            landing = f.read()
+        self.assertIn('rel="canonical"', landing)
+        self.assertIn("FinIntel", landing)
+        self.assertNotIn("ARTHIVIO", landing)
+        self.assertIn("finintel-mark.png", landing)
+        self.assertIn('property="og:image"', landing)
+        self.assertIn('name="twitter:card"', landing)
+        self.assertIn("application/ld+json", landing)
+        self.assertIn('href="/app"', landing)
+        self.assertNotIn("trycloudflare", landing)
+        self.assertNotIn("50,000+", landing)
+        self.assertNotIn("99.99%", landing)
+        for name in ("robots.txt", "sitemap.xml", "finintel-mark.png",
+                     "icon-192.png", "icon-512.png",
+                     "site.webmanifest", "og-image.jpg", "404.html"):
+            self.assertTrue(os.path.getsize(os.path.join(public, name)) > 0, name)
+        with open(os.path.join(public, "app", "index.html"), encoding="utf-8") as f:
+            redirect = f.read()
+        self.assertIn("noindex,nofollow", redirect)
+        self.assertIn('params.has("theme")', redirect)
+        self.assertIn("/home", redirect)
+        self.assertNotIn("http-equiv=\"refresh\"", redirect)
+        with open(os.path.join(root, "firebase.json"), encoding="utf-8") as f:
+            config = f.read()
+        self.assertIn("Content-Security-Policy", config)
+        self.assertIn("Strict-Transport-Security", config)
 
     def test_01_login_required(self):
         s, body = self.get("/dashboard-does-not-exist")
         self.assertIn("Sign in", body)
 
     def test_02_bad_password_rejected(self):
-        status, body, _ = self.post("/login", {"email": "owner@arthivio.test", "password": "wrong-password"})
+        status, body, _ = self.post("/login", {"email": "owner@finintel.test", "password": "wrong-password"})
         self.assertEqual(status, 401)
         self.assertIn("Invalid email or password", body)
 
@@ -241,7 +284,7 @@ class WebTest(unittest.TestCase):
         conn = db.connect(self.db_path)
         other_tenant = db.create_tenant(conn, "Other Books", "other-books", state_code="29")
         from app import security
-        uid = security.create_user(conn, "other@arthivio.test", "AnotherLongPass!2026", "Other")
+        uid = security.create_user(conn, "other@finintel.test", "AnotherLongPass!2026", "Other")
         security.add_membership(conn, other_tenant, uid, "owner")
         foreign_invoice = conn.execute(
             "SELECT id FROM invoice WHERE tenant_id=? LIMIT 1", (self.tenant_id,)).fetchone()["id"]
@@ -250,7 +293,7 @@ class WebTest(unittest.TestCase):
         other_jar = http.cookiejar.CookieJar()
         other = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(other_jar))
         req = urllib.request.Request(self.url("/login"),
-                                     data=urllib.parse.urlencode({"email": "other@arthivio.test",
+                                     data=urllib.parse.urlencode({"email": "other@finintel.test",
                                                                   "password": "AnotherLongPass!2026"}).encode(),
                                      method="POST")
         with other.open(req, timeout=15) as r:
@@ -400,17 +443,17 @@ class WebTest(unittest.TestCase):
         token = self.csrf(page)
 
         bad_status, bad_body, _ = self.post("/settings", {
-            "_csrf": token, "name": "Arthivio Demo Trading", "gstin": "BAD",
+            "_csrf": token, "name": "FinIntel Demo Trading", "gstin": "BAD",
             "state_code": "27"})
         self.assertEqual(bad_status, 400)
         self.assertIn("GSTIN must be 15 characters", bad_body)
 
         status, body, _ = self.post("/settings", {
-            "_csrf": token, "name": "Arthivio Demo Trading",
+            "_csrf": token, "name": "FinIntel Demo Trading",
             "gstin": "27AABCS1429B1Z1", "state_code": "27",
             "address": "12, Laxmi Industrial Estate", "city": "Mumbai",
             "pincode": "400053", "phone": "+91 22 4890 1200",
-            "email": "accounts@arthivio.test", "bank_name": "HDFC Bank",
+            "email": "accounts@finintel.test", "bank_name": "HDFC Bank",
             "bank_account": "50200012345678", "bank_ifsc": "HDFC0001234",
             "invoice_terms": "Payment due within 15 days."})
         self.assertEqual(status, 200)
@@ -444,7 +487,7 @@ class WebTest(unittest.TestCase):
         status, body = self.get("/export/gstr1.json?from=2026-04-01&to=2026-10-24")
         self.assertEqual(status, 200)
         data = json.loads(body)
-        self.assertEqual(data["format"], "arthivio-gstr1-working-v1")
+        self.assertEqual(data["format"], "finintel-gstr1-working-v1")
         self.assertTrue(data["b2b"])
         self.assertTrue(data["hsn"])
         self.assertIsInstance(data["totals"]["taxable"], str)
@@ -588,7 +631,7 @@ class WebTest(unittest.TestCase):
 
         with urllib.request.urlopen(link, timeout=15) as r:
             public_page = r.read().decode("utf-8")
-        self.assertIn("Join Arthivio Demo Trading", public_page)
+        self.assertIn("Join FinIntel Demo Trading", public_page)
         self.assertIn("Create password", public_page)
 
         jar = http.cookiejar.CookieJar()
@@ -710,13 +753,13 @@ class WebTest(unittest.TestCase):
         self.login()
         conn = db.connect(self.db_path)
         t2 = db.create_tenant(conn, "Second Co", "second", state_code="27")
-        owner_id = conn.execute("SELECT id FROM user WHERE email='owner@arthivio.test'").fetchone()["id"]
+        owner_id = conn.execute("SELECT id FROM user WHERE email='owner@finintel.test'").fetchone()["id"]
         security.add_membership(conn, t2, owner_id, "owner")
         conn.close()
 
         status, page = self.get("/businesses")
         self.assertEqual(status, 200)
-        self.assertIn("Arthivio Demo Trading", page)
+        self.assertIn("FinIntel Demo Trading", page)
         self.assertIn("Second Co", page)
         token = self.csrf(page)
         status, body, _ = self.post("/switch", {"_csrf": token, "tenant_id": t2})
@@ -820,7 +863,7 @@ class WebTest(unittest.TestCase):
             "_csrf": token, "code": "1020", "name": "HDFC Current A/c",
             "bank_name": "HDFC Bank", "account_number": "50200099998888",
             "ifsc": "HDFC0001234", "branch": "Andheri West",
-            "holder_name": "Arthivio Demo Trading"})
+            "holder_name": "FinIntel Demo Trading"})
         self.assertEqual(status, 200)
         self.assertIn("HDFC Current A/c", body)
         self.assertIn("Bank account created", body)
@@ -1087,7 +1130,7 @@ class WebTest(unittest.TestCase):
             "_csrf": token, "code": "1035", "name": "ICICI Current A/c",
             "type": "asset", "group_code": "bank",
             "bank_name": "ICICI Bank", "bank_account_number": "000405001234",
-            "ifsc": "ICIC0004050", "branch": "Baner", "holder_name": "Arthivio Demo Trading",
+            "ifsc": "ICIC0004050", "branch": "Baner", "holder_name": "FinIntel Demo Trading",
             "opening_amount": "125000.00", "opening_side": "debit",
             "opening_as_of": "2026-04-01"})
         self.assertEqual(status, 200)
@@ -1307,7 +1350,8 @@ class WebTest(unittest.TestCase):
         self.assertEqual(set(server.THEMES), {"ocean", "emerald", "violet", "sunset"})
         for meta in server.THEMES.values():
             self.assertEqual(len(meta["swatches"]), 4)
-        self.assertIn("#22D3EE", server.LOGO)
+        self.assertEqual(server.APP_NAME, "FinIntel")
+        self.assertIn("finintel-mark.png", server.LOGO)
         self.assertIn("var(--primary)", server.PRINT_CSS)
         self.assertNotIn("#2563EB", server.PRINT_CSS)
         self.assertEqual(set(server.LANDING_THEMES), set(server.THEMES))
@@ -1341,7 +1385,7 @@ class WebTest(unittest.TestCase):
 
         conn = db.connect(self.db_path)
         user = conn.execute(
-            "SELECT theme FROM user WHERE email='owner@arthivio.test'").fetchone()
+            "SELECT theme FROM user WHERE email='owner@finintel.test'").fetchone()
         audit = conn.execute(
             "SELECT meta FROM audit_log WHERE action='user.theme_updated'"
             " ORDER BY created_at DESC LIMIT 1").fetchone()
@@ -1552,7 +1596,7 @@ class WebTest(unittest.TestCase):
 
         conn = db.connect(self.db_path)
         row = conn.execute(
-            "SELECT language FROM user WHERE email='owner@arthivio.test'").fetchone()
+            "SELECT language FROM user WHERE email='owner@finintel.test'").fetchone()
         audit = conn.execute(
             "SELECT meta FROM audit_log WHERE action='user.language_updated'"
             " ORDER BY created_at DESC LIMIT 1").fetchone()
@@ -2190,7 +2234,7 @@ class WebTest(unittest.TestCase):
         new_tenant = tenant["id"]
         membership = conn.execute(
             "SELECT role FROM membership m JOIN user u ON u.id=m.user_id"
-            " WHERE m.tenant_id=? AND u.email='owner@arthivio.test'",
+            " WHERE m.tenant_id=? AND u.email='owner@finintel.test'",
             (new_tenant,)).fetchone()
         self.assertEqual(membership["role"], "owner")
         self.assertEqual(conn.execute(
@@ -2282,7 +2326,7 @@ class WebTest(unittest.TestCase):
 
         conn = db.connect(self.db_path)
         tenant_id = conn.execute(
-            "SELECT id FROM tenant WHERE slug='arthivio-demo'").fetchone()["id"]
+            "SELECT id FROM tenant WHERE slug='finintel-demo'").fetchone()["id"]
         rent = db.account_id(conn, tenant_id, "6000")
         conn.close()
 
@@ -2339,7 +2383,7 @@ class WebTest(unittest.TestCase):
 
         conn = db.connect(self.db_path)
         tenant_id = conn.execute(
-            "SELECT id FROM tenant WHERE slug='arthivio-demo'").fetchone()["id"]
+            "SELECT id FROM tenant WHERE slug='finintel-demo'").fetchone()["id"]
         item_id = db.new_id()
         conn.execute(
             "INSERT INTO item (id, tenant_id, sku, name, unit, cost_paise,"
@@ -2393,7 +2437,7 @@ class WebTest(unittest.TestCase):
 
         conn = db.connect(self.db_path)
         tenant_id = conn.execute(
-            "SELECT id FROM tenant WHERE slug='arthivio-demo'").fetchone()["id"]
+            "SELECT id FROM tenant WHERE slug='finintel-demo'").fetchone()["id"]
         item_id = db.new_id()
         conn.execute(
             "INSERT INTO item (id, tenant_id, sku, name, sale_price_paise, cost_paise,"
@@ -2832,7 +2876,7 @@ class WebTest(unittest.TestCase):
     def test_99_advanced_registers_and_reports(self):
         self.login()
         conn = db.connect(self.db_path)
-        tenant = conn.execute("SELECT * FROM tenant WHERE slug='arthivio-demo'").fetchone()
+        tenant = conn.execute("SELECT * FROM tenant WHERE slug='finintel-demo'").fetchone()
         items = conn.execute(
             "SELECT id FROM item WHERE tenant_id=? ORDER BY name LIMIT 2",
             (tenant["id"],)).fetchall()
@@ -2954,7 +2998,7 @@ class WebTest(unittest.TestCase):
         jar = http.cookiejar.CookieJar()
         opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
         body = urllib.parse.urlencode(
-            {"email": "owner@arthivio.test", "password": DEMO_PASSWORD}).encode()
+            {"email": "owner@finintel.test", "password": DEMO_PASSWORD}).encode()
         req = urllib.request.Request(
             self.url("/login"), data=body, method="POST",
             headers={"X-Forwarded-Proto": "https"})
@@ -3122,7 +3166,7 @@ class WebTest(unittest.TestCase):
 
     def _account_id(self, code: str) -> str:
         conn = db.connect(self.db_path)
-        tenant = conn.execute("SELECT id FROM tenant WHERE slug='arthivio-demo'").fetchone()
+        tenant = conn.execute("SELECT id FROM tenant WHERE slug='finintel-demo'").fetchone()
         account_id = db.account_id(conn, tenant["id"], code)
         conn.close()
         return account_id

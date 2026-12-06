@@ -2,8 +2,8 @@ FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    ARTHIVIO_HOST=0.0.0.0 \
-    ARTHIVIO_DB=/app/data/arthivio.db
+    FININTEL_HOST=0.0.0.0 \
+    FININTEL_DB=/app/data/finintel.db
 
 WORKDIR /app
 
@@ -22,6 +22,6 @@ EXPOSE 8000
 
 # Seed only when the database is empty. On an ephemeral host this recreates the
 # synthetic demo books after a restart; on a persistent disk it is a no-op.
-# Set ARTHIVIO_SEED_DEMO=0 on a real deployment so the first-run /setup page
+# Set FININTEL_SEED_DEMO=0 on a real deployment so the first-run /setup page
 # creates the owner and the first real business instead of demo books.
-CMD ["sh", "-c", "if [ \"${ARTHIVIO_SEED_DEMO:-1}\" != \"0\" ]; then python scripts/seed_demo.py; fi; exec python -m app.server"]
+CMD ["sh", "-c", "if [ \"${FININTEL_SEED_DEMO:-1}\" != \"0\" ]; then python scripts/seed_demo.py; fi; exec python -m app.server"]

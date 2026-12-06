@@ -1,5 +1,5 @@
 """Verify a backup against the live database. Usage:
-python scripts/restore_verify.py --backup backups/arthivio-YYYYmmdd-HHMMSS.db
+python scripts/restore_verify.py --backup backups/finintel-YYYYmmdd-HHMMSS.db
 """
 from __future__ import annotations
 
@@ -13,9 +13,11 @@ from app import backup
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify an ARTHIVIO backup (restore drill)")
+    parser = argparse.ArgumentParser(description="Verify a FinIntel backup (restore drill)")
     parser.add_argument("--backup", required=True)
-    parser.add_argument("--db", default=os.environ.get("ARTHIVIO_DB", os.path.join("data", "arthivio.db")))
+    parser.add_argument("--db", default=(os.environ.get("FININTEL_DB")
+                                        or os.environ.get("ARTHIVIO_DB")
+                                        or os.path.join("data", "finintel.db")))
     args = parser.parse_args()
 
     result = backup.verify_backup(args.backup, args.db)

@@ -15,12 +15,12 @@ from app import db, demo
 class Gstr3bDemoTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.mkdtemp(prefix="arthivio-gstr3b-")
+        cls.tmp = tempfile.mkdtemp(prefix="finintel-gstr3b-")
         cls.conn = db.connect(os.path.join(cls.tmp, "gstr3b.db"))
         db.init_db(cls.conn)
         demo.seed_demo(cls.conn)
         cls.tid = cls.conn.execute(
-            "SELECT id FROM tenant WHERE slug='arthivio-demo'").fetchone()["id"]
+            "SELECT id FROM tenant WHERE slug='finintel-demo'").fetchone()["id"]
         # One October purchase return so the ITC-reversal path is exercised.
         line = cls.conn.execute(
             "SELECT bl.id, bl.bill_id FROM bill_line bl JOIN bill b ON b.id=bl.bill_id"
