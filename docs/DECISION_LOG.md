@@ -1266,3 +1266,25 @@ accounting engine, report formulas or export formats.
   words when Hindi is selected; English and ASCII exports keep the existing
   English words.
 - Full suite: **363 tests, OK**, 62.090 s, Python 3.14.6, Windows.
+
+## D-056 - Superseded release folders removed
+
+**Date:** 2026-12-06. **Status:** accepted after owner approval.
+
+The owner chose to clean up old release folders after Build 0.26 hotfix 10 was
+verified. Cleanup is limited to superseded copies; the current source tree, the
+four hotfix-10 artifacts and the current `%LOCALAPPDATA%\FinIntel` data remain.
+
+- Removed `D:\ARTHIVIO-Offline-0.22` through `0.26`, the superseded
+  `D:\FinIntel-Offline-0.26-prev` and temporary `D:\FinIntel-Offline-0.26-rebuild`
+  folders, and the old `ARTHIVIO-Offline-0.26`, `previous-0.23` through `0.25`
+  and `build` folders under `D:\finance business software`.
+- Removed the duplicate `%LOCALAPPDATA%\ARTHIVIO` folder only after SHA-256
+  confirmed its `arthivio.db`, `-wal` and `-shm` files matched
+  `%LOCALAPPDATA%\FinIntel\data`.
+- The current release remains at `D:\FinIntel-Offline-0.26` and
+  `D:\finance business software`. All four artifact hashes still match
+  `SHA256SUMS.txt`.
+- The live `/health` check, stable `/app` entry and `FinIntel Public Link`
+  scheduled task were healthy after cleanup. Detail is recorded in
+  `docs/TEST_RESULTS.md` section 53.

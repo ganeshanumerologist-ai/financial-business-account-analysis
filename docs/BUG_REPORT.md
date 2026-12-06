@@ -604,6 +604,11 @@ page had zero old-brand strings; `tester@arthivio.test` returned HTTP 401 while
 the offline package and archive integrity checks passed. Final hashes are in
 `docs/TEST_RESULTS.md` section 51 and `SHA256SUMS.txt`.
 
+**Maintenance note (2026-12-06):** the old `%LOCALAPPDATA%\ARTHIVIO` folder was removed
+after its `arthivio.db`, `-wal` and `-shm` files were confirmed by SHA-256 to match
+`%LOCALAPPDATA%\FinIntel\data`. The current data remains in the FinIntel folder; only
+the duplicate legacy copy was deleted.
+
 ### B-029 - Demo Goals card empty and 100% expense chart hidden (fixed)
 
 **Symptom:** the demo tenant had no budgets, so the Goals visual showed an empty card. A tiny

@@ -2259,8 +2259,9 @@ cannot invalidate the hashes it describes.
 - The rename does not make the online link permanent hosting. It still depends
   on this PC staying powered on, signed in and online.
 - Existing posted narration and audit history are not rewritten. The old brand
-  may still appear inside historical records, backup file names and the retained
-  `%LOCALAPPDATA%\ARTHIVIO` folder.
+  may still appear inside historical records and backup file names. The old
+  `%LOCALAPPDATA%\ARTHIVIO` folder was removed on 2026-12-06 after its database
+  files were confirmed identical to the FinIntel copy.
 - Some report bodies, print documents and technical report formulas remain English.
   Hindi amount-in-words is implemented for the invoice print and public statement;
   native Hindi accounting/legal review of the wording is still pending.
@@ -2308,3 +2309,27 @@ invalidate the hash record it describes. The two copies must match.
 - The public link still depends on this PC staying powered on, signed in and online.
 - The installer is not code-signed; Windows SmartScreen may warn.
 - The developer credit remains blank until the owner supplies the exact name.
+
+## 53. Old release-folder cleanup (2026-12-06)
+
+The owner approved removing superseded release folders after Build 0.26 hotfix 10
+was verified. No source, current release artifact or current application data was
+deleted.
+
+| Check | Result |
+|---|---|
+| Old ARTHIVIO releases | Removed `D:\ARTHIVIO-Offline-0.22` through `0.26` (2,630 files, 645,759,589 bytes) |
+| Superseded FinIntel folders | Removed `D:\FinIntel-Offline-0.26-prev` and `D:\FinIntel-Offline-0.26-rebuild` (340 files, 199,011,645 bytes) |
+| Distribution copy | Removed `D:\finance business software\ARTHIVIO-Offline-0.26`, `previous-0.23`, `previous-0.24`, `previous-0.25` and the old `build` folder (2,095 files, 444,473,441 bytes) |
+| Legacy app data | Removed `%LOCALAPPDATA%\ARTHIVIO` (521 files, 33,580,999 bytes) only after SHA-256 confirmed its `arthivio.db`, `-wal` and `-shm` files matched `%LOCALAPPDATA%\FinIntel\data` |
+| Current release retained | `D:\FinIntel-Offline-0.26` and `D:\finance business software` still contain the four hotfix-10 artifacts and support files |
+| Hash check | All four SHA-256 values still match the values in `SHA256SUMS.txt` in both locations |
+| Live service | Local `/health` returned `200 ok`; the stable `/app` entry returned `200`; `FinIntel Public Link` last result was `0` |
+| Disk reclaimed | 1,300,234,240 bytes (about 1.21 GiB) reported by the volume free-space delta |
+
+The cleanup log is outside the repository at
+`%TEMP%\finintel-cleanup-20261206-213856.log`. The current data remains in
+`%LOCALAPPDATA%\FinIntel`; only the duplicate legacy folder was removed. The
+`ARTHIVIO_*` environment-variable fallbacks and `data/arthivio.db` compatibility
+code remain in the source, so an installation that still has an old database can
+continue to upgrade.

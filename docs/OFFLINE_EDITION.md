@@ -228,10 +228,11 @@ Hotfix 9 is also the FinIntel rebrand. User-visible ARTHIVIO strings, page title
 installer text, shortcuts and package names are now FinIntel. The supplied logo is the official
 brand asset. Legacy `ARTHIVIO_*` environment variables and `data/arthivio.db` still work so an
 existing installation can upgrade without losing data; the installer copies the old data and
-backups into `%LOCALAPPDATA%\FinIntel` and keeps the old folder for rollback. Hotfix 10 adds the
-demo monthly budget plan, makes the 100% expense chart render by excluding non-positive period
-balances from that composition, and adds Hindi amount-in-words to the invoice print and public
-statement. Final artifact hashes are in `SHA256SUMS.txt` and in `docs/TEST_RESULTS.md` section 52.
+backups into `%LOCALAPPDATA%\FinIntel`. The old folder was kept for rollback through hotfix 10,
+then removed on 2026-12-06 after its database files were confirmed identical to the FinIntel
+copy. Hotfix 10 adds the demo monthly budget plan, makes the 100% expense chart render by
+excluding non-positive period balances from that composition, and adds Hindi amount-in-words to
+the invoice print and public statement. Final artifact hashes are in `SHA256SUMS.txt` and in `docs/TEST_RESULTS.md` section 52.
 
 Not verified in this build:
 
