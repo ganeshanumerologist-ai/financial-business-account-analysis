@@ -8,11 +8,63 @@ from __future__ import annotations
 import sqlite3
 
 from . import accounting as acct
+from . import budgeting
 from . import db, env, security
 
 DEMO_EMAIL = "owner@finintel.test"
 DEMO_ADMIN_EMAIL = "admin@finintel.test"
 DEMO_PASSWORD = env.get("DEMO_PASSWORD", "FinIntelDemo!2026") or "FinIntelDemo!2026"
+
+# A small, deterministic planning layer for the demo books. The factors keep
+# the example plausible: some lines are slightly above plan and some below.
+# Budgets are planning records; they never change a posted balance.
+_DEMO_BUDGET_FACTORS = {
+    "4000": 0.95,  # Sales Revenue: actual above plan
+    "4100": 1.10,  # Service Revenue: actual below plan
+    "5000": 1.05,  # Cost of Goods Sold: actual below plan
+    "6000": 0.95,  # Rent: actual above plan
+}
+
+
+def seed_demo_budgets(conn: sqlite3.Connection, tenant_id: str,
+                      user_id: str | None = None) -> int:
+    """Add the demo monthly plan once. Returns the number of rows created."""
+    if conn.execute("SELECT 1 FROM budget WHERE tenant_id=? LIMIT 1",
+                    (tenant_id,)).fetchone():
+        return 0
+    rows = conn.execute(
+        """SELECT a.id AS account_id, a.code,
+                  substr(e.entry_date, 1, 7) AS period,
+                  SUM(CASE WHEN a.type='income'
+                           THEN l.credit_paise - l.debit_paise
+                           ELSE l.debit_paise - l.credit_paise END) AS actual_paise
+           FROM account a
+           JOIN journal_line l ON l.account_id=a.id AND l.tenant_id=a.tenant_id
+           JOIN journal_entry e ON e.id=l.entry_id AND e.tenant_id=l.tenant_id
+           WHERE a.tenant_id=? AND a.code IN ('4000','4100','5000','6000')
+             AND e.entry_date BETWEEN '2026-04-01' AND '2026-10-31'
+           GROUP BY a.id, a.code, substr(e.entry_date, 1, 7)
+           HAVING SUM(CASE WHEN a.type='income'
+                           THEN l.credit_paise - l.debit_paise
+                           ELSE l.debit_paise - l.credit_paise END) > 0
+           ORDER BY period, a.code""",
+        (tenant_id,),
+    ).fetchall()
+    count = 0
+    for row in rows:
+        factor = _DEMO_BUDGET_FACTORS.get(row["code"])
+        if factor is None:
+            continue
+        # Round the plan to the nearest rupee so the demo amounts stay readable.
+        amount = int(round(int(row["actual_paise"]) * factor / 100.0)) * 100
+        if amount <= 0:
+            continue
+        budgeting.set_budget(
+            conn, tenant_id, row["account_id"], row["period"], amount,
+            note="Demo monthly plan", user_id=user_id,
+        )
+        count += 1
+    return count
 
 
 def seed_demo(conn: sqlite3.Connection) -> dict | None:
@@ -203,7 +255,9 @@ def seed_demo(conn: sqlite3.Connection) -> dict | None:
             idempotency_key="demo-credit-note-1", created_by=owner,
         )
 
+    budgets = seed_demo_budgets(conn, tenant_id, owner)
     return {"tenant_id": tenant_id, "invoices": len(plan), "bills": len(bill_plan),
+            "budgets": budgets,
             "owner": DEMO_EMAIL, "admin": DEMO_ADMIN_EMAIL, "password": DEMO_PASSWORD}
 
 

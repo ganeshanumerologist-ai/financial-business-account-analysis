@@ -474,6 +474,14 @@ class WebTest(unittest.TestCase):
         self.assertIn("HDFC Bank", page)
         self.assertIn("Print / Save as PDF", page)
 
+        self.get("/language?lang=hi")
+        status, hindi_page = self.get(f"/invoices/{inv['id']}/print")
+        self.assertEqual(status, 200)
+        self.assertIn("राशि शब्दों में:", hindi_page)
+        self.assertIn("रुपये", hindi_page)
+        self.assertNotIn("Rupees Only", hindi_page)
+        self.get("/language?lang=en")
+
     def test_17_gstr1_csv_export(self):
         self.login()
         status, body = self.get("/export/gstr1.csv?from=2026-04-01&to=2026-10-24")
@@ -1539,7 +1547,7 @@ class WebTest(unittest.TestCase):
         self.assertIn('<html lang="hi"', shared)
         self.assertIn('href="?lang=en"', shared)
         self.assertIn('href="?lang=hi"', shared)
-        for text in ("खाता विवरण", "विवरण सारांश", "शब्दों में समापन शेष (अंग्रेज़ी)",
+        for text in ("खाता विवरण", "विवरण सारांश", "शब्दों में समापन शेष",
                      "प्रिंट / PDF सहेजें"):
             self.assertIn(text, shared)
         self.assertRegex(shared, r"₹[०-९]")
@@ -1931,6 +1939,7 @@ class WebTest(unittest.TestCase):
             'id="vis-shape-map"',
             'id="vis-key-influencers"',
             'id="vis-decomposition-tree"',
+            'id="vis-goals"',
         ):
             self.assertIn(marker, page)
         for text in (
@@ -2327,37 +2336,43 @@ class WebTest(unittest.TestCase):
         conn = db.connect(self.db_path)
         tenant_id = conn.execute(
             "SELECT id FROM tenant WHERE slug='finintel-demo'").fetchone()["id"]
-        rent = db.account_id(conn, tenant_id, "6000")
+        salaries = db.account_id(conn, tenant_id, "6010")
+        create_before = conn.execute(
+            "SELECT COUNT(*) c FROM audit_log WHERE tenant_id=? AND action='budget.create'",
+            (tenant_id,)).fetchone()["c"]
+        delete_before = conn.execute(
+            "SELECT COUNT(*) c FROM audit_log WHERE tenant_id=? AND action='budget.delete'",
+            (tenant_id,)).fetchone()["c"]
         conn.close()
 
         status, page, final = self.post("/budgets", {
-            "_csrf": token, "period": "2026-04", "account_id": rent,
+            "_csrf": token, "period": "2026-04", "account_id": salaries,
             "amount": "1000.00", "note": "Test budget"})
         self.assertEqual(status, 200)
         self.assertIn("Budget saved", page)
-        self.assertIn("Rent", page)
+        self.assertIn("Salaries", page)
         self.assertIn("1,000.00", page)
 
         status, report = self.get("/reports/budget?from=2026-04-01&to=2026-04-30")
         self.assertEqual(status, 200)
         self.assertIn("Budget vs actual", report)
         self.assertIn("R-901", report)
-        self.assertIn("Rent", report)
+        self.assertIn("Salaries", report)
         self.assertIn("1,000.00", report)
 
         status, csv_body = self.get("/export/budget.csv?from=2026-04-01&to=2026-04-30")
         self.assertEqual(status, 200)
         self.assertIn("Budget", csv_body)
-        self.assertIn("Rent", csv_body)
+        self.assertIn("Salaries", csv_body)
 
         conn = db.connect(self.db_path)
         budget = conn.execute(
             "SELECT id FROM budget WHERE tenant_id=? AND account_id=? AND period='2026-04'",
-            (tenant_id, rent)).fetchone()
+            (tenant_id, salaries)).fetchone()
         self.assertIsNotNone(budget)
         self.assertEqual(conn.execute(
             "SELECT COUNT(*) c FROM audit_log WHERE tenant_id=? AND action='budget.create'",
-            (tenant_id,)).fetchone()["c"], 1)
+            (tenant_id,)).fetchone()["c"], create_before + 1)
         conn.close()
 
         status, page = self.get("/budgets")
@@ -2369,7 +2384,7 @@ class WebTest(unittest.TestCase):
         conn = db.connect(self.db_path)
         self.assertEqual(conn.execute(
             "SELECT COUNT(*) c FROM audit_log WHERE tenant_id=? AND action='budget.delete'",
-            (tenant_id,)).fetchone()["c"], 1)
+            (tenant_id,)).fetchone()["c"], delete_before + 1)
         conn.close()
 
 

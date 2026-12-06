@@ -173,8 +173,65 @@ def _indian(n: int) -> str:
     return " ".join(parts)
 
 
-def amount_in_words(paise: int) -> str:
-    """Indian-system words for an invoice amount, e.g. 12345678 -> 'One Lakh Twenty Three Thousand...'."""
+_HI_0_99 = (
+    "शून्य", "एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ",
+    "दस", "ग्यारह", "बारह", "तेरह", "चौदह", "पंद्रह", "सोलह", "सत्रह", "अठारह", "उन्नीस",
+    "बीस", "इक्कीस", "बाईस", "तेईस", "चौबीस", "पच्चीस", "छब्बीस", "सत्ताईस", "अट्ठाईस", "उनतीस",
+    "तीस", "इकतीस", "बत्तीस", "तैंतीस", "चौंतीस", "पैंतीस", "छत्तीस", "सैंतीस", "अड़तीस", "उनतालीस",
+    "चालीस", "इकतालीस", "बयालीस", "तैंतालीस", "चवालीस", "पैंतालीस", "छियालीस", "सैंतालीस", "अड़तालीस", "उनचास",
+    "पचास", "इक्यावन", "बावन", "तिरपन", "चौवन", "पचपन", "छप्पन", "सत्तावन", "अट्ठावन", "उनसठ",
+    "साठ", "इकसठ", "बासठ", "तिरसठ", "चौंसठ", "पैंसठ", "छियासठ", "सड़सठ", "अड़सठ", "उनहत्तर",
+    "सत्तर", "इकहत्तर", "बहत्तर", "तिहत्तर", "चौहत्तर", "पचहत्तर", "छिहत्तर", "सतहत्तर", "अठहत्तर", "उन्नासी",
+    "अस्सी", "इक्यासी", "बयासी", "तिरासी", "चौरासी", "पचासी", "छियासी", "सत्तासी", "अट्ठासी", "नवासी",
+    "नब्बे", "इक्यानवे", "बानवे", "तिरानवे", "चौरानवे", "पंचानवे", "छियानवे", "सत्तानवे", "अट्ठानवे", "निन्यानवे",
+)
+
+_HI_SCALES = (
+    (10_000_000, "करोड़"),
+    (100_000, "लाख"),
+    (1_000, "हज़ार"),
+)
+
+
+def _indian_hi(n: int) -> str:
+    if n < 100:
+        return _HI_0_99[n]
+    parts: list[str] = []
+    for value, label in _HI_SCALES:
+        count, n = divmod(n, value)
+        if count:
+            parts.append(f"{_indian_hi(count)} {label}")
+    if n >= 100:
+        count, n = divmod(n, 100)
+        parts.append(f"{_HI_0_99[count]} सौ")
+    if n:
+        parts.append(_HI_0_99[n])
+    return " ".join(parts)
+
+
+def amount_in_words_hi(paise: int) -> str:
+    """Hindi/Devanagari Indian-system words for an invoice amount."""
+    if paise < 0:
+        return "माइनस " + amount_in_words_hi(-paise)
+    rupees, paise_part = divmod(paise, 100)
+    if rupees == 0 and paise_part == 0:
+        return "शून्य रुपये मात्र"
+    parts: list[str] = []
+    if rupees:
+        parts.append(f"{_indian_hi(rupees)} {'रुपया' if rupees == 1 else 'रुपये'}")
+    if paise_part:
+        parts.append(f"{_indian_hi(paise_part)} {'पैसा' if paise_part == 1 else 'पैसे'}")
+    return " और ".join(parts) + " मात्र"
+
+
+def amount_in_words(paise: int, lang: str = "en") -> str:
+    """Indian-system words for an invoice amount, in English or Hindi.
+
+    Exports and APIs keep calling the default English form; only the Hindi
+    print view asks for Devanagari words.
+    """
+    if i18n.normalize_language(lang) == "hi":
+        return amount_in_words_hi(paise)
     if paise < 0:
         return "Minus " + amount_in_words(-paise)
     rupees, paise_part = divmod(paise, 100)

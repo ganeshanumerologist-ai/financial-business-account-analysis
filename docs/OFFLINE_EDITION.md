@@ -165,11 +165,11 @@ deserves a verified backup and a restore drill.
 
 ---
 
-## 9. Verification performed for Build 0.26 hotfix 9
+## 9. Verification performed for Build 0.26 hotfix 10
 
 | Check | Result |
 |---|---|
-| Full test suite | **360 tests, OK**, 51.452 s, Python 3.14.6, Windows |
+| Full test suite | **363 tests, OK**, 62.090 s, Python 3.14.6, Windows |
 | Report tests | 45 tests: report formulas, opening/closing reconciliation, lock register, salesperson/collection, price variance, stock movements, valuation, reorder, dead stock, inventory-to-GL, receivables risk, rule version usage, budget vs actual, budget audit, cash-flow forecast, tax ledger, KPI pack, trend explanation, revenue forecast, anomaly digest, R-204 draft entries, R-508 expiry, R-601 project costing, R-602 WIP, R-603 consumption, R-604 yield, R-605 cost centre, R-902 dimension P&L, R-1004 consolidation, credit-limit detection, malformed journal detection and tenant isolation |
 | Draft workflow tests | save draft, post draft, insufficient stock at posting, void with reason, idempotent post, receipt guard and draft-print block |
 | Correction workflow tests | 9 `TestPostedCorrections` cases plus the HTTP flow: invoice, bill and payment void/replace, stock restore/undo, blocked replacement and opening-balance replacement |
@@ -185,9 +185,11 @@ deserves a verified backup and a restore drill.
 | Chart-level filtering | `test_analytics.test_filtered_chart_data_uses_matching_posted_lines`: monthly revenue/expense, expense breakdown, top customers and top vendors from matching posted lines, with dimension, account, party and text filters, tenant isolation and invalid-filter rejection |
 | Filtered chart surface | `test_web.test_56` confirms the monthly chart is rendered in filtered mode with the **Filtered charts use matching posted journal lines.** note; empty chart states are used instead of fabricated data |
 | Visual gallery | `/reports/visuals` mounts 21 ECharts across five groups, covers the requested comparison, trend, composition, geography and advanced visual types, and keeps every visual type visible with an empty card when the period has no actuals |
+| Demo budget plan | The demo tenant seeds 20 monthly planning rows for Sales, Service, COGS and Rent; the Goals visual is populated instead of empty, and budgets never change a posted balance |
+| 100% expense chart | Zero/negative period balances are excluded from the 100% expense mix; the signed stacked column still shows the original signed actuals |
 | Report screen Hindi | Trial balance, profit and loss, balance sheet and cash flow translate labels, table headers, KPI hints, chart legends, known cash-flow categories and bridge text. Account names, posted narration, identifiers and exports remain unchanged. English mode restores the original labels and ASCII digits. |
 | Party document Hindi | Credit/debit-note lists, customer/vendor statements, the statement share card and the public statement link translate headings, table headers, empty states, status labels and print controls. Public links accept `?lang=en` or `?lang=hi` and show a visible language switch without login. |
-| Public statement money | Hindi public statements use Devanagari money, including the closing balance; the amount-in-words value remains English and is explicitly labelled. Share tokens, dates, document numbers and identifiers stay ASCII. |
+| Public statement money | Hindi public statements use Devanagari money and Hindi amount-in-words, including the closing balance. Share tokens, dates, document numbers and identifiers stay ASCII. |
 | Offline map | A 1,024,198-byte India state GeoJSON is bundled and served as `application/geo+json`; map, filled map and shape map register as `finintel-india` and join posted sales through customer GST state codes |
 | Visual slicer | Button-style family slicer hides and restores the five visual groups without a page reload; charts resize after the filter changes |
 | Power BI build aids | The pack includes `powerbi/VISUAL_GUIDE.md`, `powerbi/finintel-theme.json` and `powerbi/report-blueprint.json`; these are build aids, not a `.pbix` or Service dataset |
@@ -198,7 +200,7 @@ deserves a verified backup and a restore drill.
 | English/Hindi shell | Saved per-user language preference; both English and हिंदी choices are visible in the topbar and on the invoice print toolbar, with the saved choice active; seven navigation headings, 23 menu groups, 89 menu links, shell buttons and common page titles translated; the dashboard, invoice list, bill list, receipts list, payment detail, invoice/bill entry and correction forms, report library and posted-invoice print document are also translated; unknown strings fall back to English |
 | Hindi figures | With Hindi saved, displayed money uses Devanagari digits (for example `₹१,२३४.५६`); English restores ASCII digits; `/export/` downloads and `/api/` JSON stay ASCII for portability |
 | Hindi auto narration | New invoices, bills, receipts, payments, credit/debit notes, opening balances, ledger merges, voids, replacements, stock adjustments and the manual-journal fallback write Hindi narration; existing posted narration is never rewritten |
-| Hindi data boundaries | Document numbers, dates, quantities, GSTIN, HSN/SAC, account codes and IDs stay ASCII; report formulas and the invoice amount-in-words value remain English |
+| Hindi data boundaries | Document numbers, dates, quantities, GSTIN, HSN/SAC, account codes and IDs stay ASCII; report formulas stay English technical source expressions; Hindi invoice/statement amount-in-words is implemented, with native review still pending |
 | Setup EXE | `FinIntel-Setup.exe` built as a self-extracting EXE, installed to a temporary `%LOCALAPPDATA%\FinIntel`, existing `data` and `backups` preserved, installed runtime reported `FinIntel 0.26`; the installed app created `data/finintel.db` on first run |
 | Package first run | Setup page rendered from the embedded runtime; owner creation covered by `test_first_run` |
 | External-drive backup | Local backup verified, copy hash matched, copy re-verified read-only (Build 0.14, unchanged code path) |
@@ -226,8 +228,10 @@ Hotfix 9 is also the FinIntel rebrand. User-visible ARTHIVIO strings, page title
 installer text, shortcuts and package names are now FinIntel. The supplied logo is the official
 brand asset. Legacy `ARTHIVIO_*` environment variables and `data/arthivio.db` still work so an
 existing installation can upgrade without losing data; the installer copies the old data and
-backups into `%LOCALAPPDATA%\FinIntel` and keeps the old folder for rollback. Final artifact
-hashes are in `SHA256SUMS.txt` and in `docs/TEST_RESULTS.md` section 51.
+backups into `%LOCALAPPDATA%\FinIntel` and keeps the old folder for rollback. Hotfix 10 adds the
+demo monthly budget plan, makes the 100% expense chart render by excluding non-positive period
+balances from that composition, and adds Hindi amount-in-words to the invoice print and public
+statement. Final artifact hashes are in `SHA256SUMS.txt` and in `docs/TEST_RESULTS.md` section 52.
 
 Not verified in this build:
 
@@ -250,8 +254,9 @@ Not verified in this build:
 - The report library, the four main financial statements, credit/debit-note lists,
   customer/vendor statements and statement share links are translated. Some
   individual report screen bodies and print/export documents remain English.
-  Report formulas and the amount-in-words values remain English; the public
-  statement labels that value as English in Hindi mode.
+  Report formulas stay English as technical source expressions. Hindi
+  amount-in-words is implemented for the invoice print and public statement;
+  native Hindi accounting/legal review is still pending.
 - AI insights are deterministic rules over posted records; no generative model is configured.
 - Power BI output is a static import pack plus an app-native ECharts gallery, theme,
   blueprint and guide; it is not a Power BI Service dataset or `.pbix`. R, Python,

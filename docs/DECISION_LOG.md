@@ -316,8 +316,7 @@ viewed without an FinIntel login. The public page is a print-ready A4 statement 
 parties, ledger accounts or business settings. View counts are recorded. The link grants only
 that one statement, not access to the business. The public page accepts
 `?lang=en` or `?lang=hi` and shows a visible English/हिंदी switch; Hindi mode
-uses Devanagari money, while the amount-in-words value remains English and is
-labelled as such.
+uses Devanagari money and Hindi amount-in-words in the public statement.
 
 ## D-019 - GSTR-2B reconciliation reports differences and never changes the books
 
@@ -1187,8 +1186,8 @@ visual guide for rebuilding the same pages in Power BI Desktop.
   digits.
 - Public statement links accept `?lang=en` or `?lang=hi` and show a visible
   English/हिंदी switch without requiring a login. The public page uses Devanagari
-  money in Hindi. The amount-in-words value stays English and is explicitly
-  labelled, because a native Hindi words conversion is not implemented.
+  money and Hindi amount-in-words in Hindi. Hotfix 10 added the Hindi words;
+  native Hindi accounting/legal review is still pending.
 - The full suite passes **359 tests, OK**, 49.127 s, Python 3.14.6, Windows,
   recorded in `docs/TEST_RESULTS.md` section 49.
 
@@ -1246,3 +1245,24 @@ version, so `APP_VERSION` stays `0.26`.
   IDs did not change, so existing sessions and tester access survive.
 - The developer credit remains blank until the owner supplies the exact name.
 - Full suite: **360 tests, OK**, 51.452 s, Python 3.14.6, Windows.
+
+## D-055 - Demo budgets, honest 100% chart and Hindi amount-in-words
+
+**Date:** 2026-12-06. **Status:** accepted for Build 0.26 hotfix 10.
+
+This slice improves the demo and Hindi print output without changing the
+accounting engine, report formulas or export formats.
+
+- The demo seeder adds 20 deterministic monthly budget rows for Sales, Service,
+  COGS and Rent. Budgets remain planning records and never change a posted
+  balance. The Goals visual now opens populated for the demo tenant.
+- The expense matrix excludes ledgers whose net period total is zero or
+  negative, matching the analytics expense-breakdown contract. This prevents a
+  small negative rounding-off balance from hiding the whole 100% stacked chart.
+  The signed stacked column still shows signed actuals, so the two views remain
+  honest about their different purposes.
+- `money.amount_in_words()` accepts `lang="hi"` and returns Devanagari words with
+  Indian lakh/crore scales. The invoice print and public statement use Hindi
+  words when Hindi is selected; English and ASCII exports keep the existing
+  English words.
+- Full suite: **363 tests, OK**, 62.090 s, Python 3.14.6, Windows.

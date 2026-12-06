@@ -2028,8 +2028,8 @@ change any accounting calculation, tax rate, journal or report formula.
 | Language option | The topbar now shows both **English** and **हिंदी** choices with the saved choice visibly active; the invoice print toolbar has the same two choices |
 | Report library Hindi | Page title, introduction, working/partial/planned/catalogued KPIs and hints, group and status filters, table headers, group headings and all 66 catalogued report names now use the saved Hindi language |
 | Report formulas | Formula / source text stays in English because it is a technical source expression, not a UI label |
-| Invoice print Hindi | Print toolbar, tax-invoice heading, billed-to block, supply-and-tax block, item and total headers, amount-in-words label, authorised-signatory block and the computer-generated note now use the saved Hindi language |
-| Invoice print data | Invoice number, dates, party names, addresses, GSTIN, state codes, HSN/SAC, quantities, rates, amounts and the amount-in-words value remain unchanged data |
+| Invoice print Hindi | Print toolbar, tax-invoice heading, billed-to block, supply-and-tax block, item and total headers, amount-in-words label and value, authorised-signatory block and the computer-generated note now use the saved Hindi language |
+| Invoice print data | Invoice number, dates, party names, addresses, GSTIN, state codes, HSN/SAC, quantities, rates and amounts remain unchanged data; the amount-in-words value now follows the selected language |
 | Tests | `test_38b_user_can_switch_english_and_hindi` now also checks the Hindi report library, a posted invoice print page, both language links and the active-language marker |
 | Live verification | Local `/reports/library` returned `रिपोर्ट लाइब्रेरी`, `कार्यशील`, `समूह`, `सूत्र / स्रोत`, `वित्तीय विवरण` and `ट्रायल बैलेंस`; a posted invoice print returned `कर चालान`, `बिल प्राप्तकर्ता`, `आपूर्ति और कर`, `कर योग्य मूल्य`, `चालान कुल` and `प्रिंट / PDF के रूप में सहेजें`; switching back returned English |
 | Public verification | Tester login through the current tunnel returned 200; both language links appeared in the topbar and on the print toolbar; Hindi `/reports/library` and the posted-invoice print returned the same expected labels; switching back returned English |
@@ -2047,8 +2047,9 @@ change any accounting calculation, tax rate, journal or report formula.
   and cash flow.
 - Only the posted-invoice print document is translated. Credit notes, statements, share links and
   other print/export documents remain English.
-- Report formulas and the amount-in-words value remain English. A native Hindi accounting and legal
-  review of the tax-invoice wording is still pending.
+- Report formulas stay in English as technical source expressions. Hindi amount-in-words is
+  implemented for the invoice print and public statement; native Hindi accounting and legal
+  review of the wording is still pending.
 - The public link still depends on this PC staying powered on, signed in and online.
 - The hotfix was not independently reviewed or tested on a clean machine.
 
@@ -2080,8 +2081,9 @@ journal line, report formula or document number.
 - The individual report screen bodies (trial balance, profit and loss, balance sheet and cash
   flow) are still English; the next translation slice is those screens.
 - Credit notes, statements, share links and other print/export documents remain English.
-- Report formulas and the invoice amount-in-words value remain English. A native Hindi
-  accounting and legal review of the tax-invoice wording is still pending.
+- Report formulas stay in English as technical source expressions. Hindi amount-in-words is
+  implemented for the invoice print and public statement; native Hindi accounting and legal
+  review of the wording is still pending.
 - Hindi changes the display and the narration written into **new** entries only. Existing entries
   keep their original posted narration, which is required for a trustworthy audit trail.
 - Document numbers, dates, quantities, GSTIN, HSN/SAC, account codes and IDs stay in ASCII even in Hindi mode.
@@ -2166,10 +2168,10 @@ The remaining customer-facing documents now follow the saved language:
 - Customer and vendor statements: KPI labels and hints, date-range labels, opening/closing rows, table headers, party footer and the share card.
 - Statement share card: validity options, create/revoke buttons, status labels, view count, empty state and the one-time link notice.
 - Public statement link: page heading, party labels, summary, table headers, opening/closing labels, expiry note, print button and signatory line. A visible `English` / `हिंदी` switch changes the public page without a login; the chosen language is carried in `?lang=hi` or `?lang=en`.
-- In Hindi, statement money uses Devanagari digits, including the public share page. The amount-in-words value is explicitly labelled as English because the native Hindi words conversion is not implemented.
+- In Hindi, statement money and the amount-in-words value use Devanagari digits and Hindi words, including the public share page.
 - Share tokens, document numbers, dates, quantities, GSTIN, HSN/SAC, account codes and IDs remain ASCII. Posted narration and party names are never rewritten.
 - `test_38b` now covers the Hindi credit/debit-note lists, both party statements, the share card, the public Hindi statement, Devanagari money and the Hindi unavailable-link page. The invalid-link check also verifies the 404 response.
-- Browser check: the Hindi public statement showed `खाता विवरण`, `विवरण सारांश`, `प्रारंभिक शेष`, `समापन शेष`, `₹३०,१६१.००` and `शब्दों में समापन शेष (अंग्रेज़ी)`; English restored `Statement of account` and ASCII money.
+- Browser check: the Hindi public statement showed `खाता विवरण`, `विवरण सारांश`, `प्रारंभिक शेष`, `समापन शेष`, `₹३०,१६१.००` and `शब्दों में समापन शेष: तीस हज़ार एक सौ इकसठ रुपये मात्र`; English restored `Statement of account` and ASCII money.
 
 ### 49.4 Release hashes
 
@@ -2187,8 +2189,9 @@ The app folder contains **519 files** (about 33.3 MB). Final artifacts are about
 reported `Build 0.26`; the embedded runtime reported `APP_VERSION 0.26`. The
 installer and release ZIPs passed an archive integrity check.
 
-Hotfix 9 rebuilt the same four artifacts after the FinIntel rename. See section 51
-for the current sizes and SHA-256 values.
+Hotfix 9 rebuilt the same four artifacts after the FinIntel rename; hotfix 10
+rebuilt them again after the demo-budget, 100% chart and Hindi amount-in-words
+changes. See section 52 for the current sizes and hash-record location.
 
 ## 50. Public landing page SEO, honest claims and static redirect (2026-11-13)
 
@@ -2258,7 +2261,50 @@ cannot invalidate the hashes it describes.
 - Existing posted narration and audit history are not rewritten. The old brand
   may still appear inside historical records, backup file names and the retained
   `%LOCALAPPDATA%\ARTHIVIO` folder.
-- Some report bodies, print documents, report formulas and amount-in-words
-  values remain English. Native Hindi accounting/legal review is still pending.
+- Some report bodies, print documents and technical report formulas remain English.
+  Hindi amount-in-words is implemented for the invoice print and public statement;
+  native Hindi accounting/legal review of the wording is still pending.
+- The installer is not code-signed; Windows SmartScreen may warn.
+- The developer credit remains blank until the owner supplies the exact name.
+
+## 52. Demo budgets, 100% expense chart and Hindi amount-in-words (2026-12-06)
+
+This slice improves the demo and Hindi print output. It does not change any
+journal, tax rate, report formula, tenant boundary or export format.
+
+| Check | Result |
+|---|---|
+| Full test suite | **363 tests, OK**, 62.090 s, Python 3.14.6, Windows |
+| Demo budget plan | `app/demo.py` now seeds **20** monthly planning rows for Sales, Service, COGS and Rent; budgets are planning records and never change a posted balance |
+| Goals visual | The demo period now renders the Goals visual with stored budgets instead of an empty card; budgeted accounts 4, unbudgeted 1 |
+| Live demo data | `data/finintel-trial.db` was updated with the same 20 demo budgets; the live Goals payload showed Income budget ₹2,04,663.00 vs actual ₹2,07,539.80 and Expense budget ₹1,46,957.00 vs actual ₹1,44,528.57 |
+| 100% expense chart | Zero/negative period balances (for example rounding-off reversals) are excluded from the expense mix, matching the analytics expense-breakdown contract. The live 100% stacked column now renders COGS/Rent shares; the signed stacked column still shows the original signed actuals. |
+| Hindi amount-in-words | `money.amount_in_words(value, "hi")` returns Devanagari words with Indian lakh/crore scales. Invoice print and the public statement use it when the selected language is Hindi. |
+| English/ASCII boundary | The default call stays English; `/export/` downloads and `/api/` JSON stay ASCII. English invoice print still shows `Rupees Only`. |
+| Tests | `test_visuals` adds Goals and 100%-chart regressions; `test_gstr1` covers Hindi words; `test_web` checks the Hindi invoice print and the demo budget flow |
+| Live verification | Local `/reports/visuals` showed Goals and the 100% stacked column as **Actuals only**; the Hindi invoice print returned `राशि शब्दों में: चौबीस हज़ार तीन सौ उनतालीस रुपये मात्र` and no `Rupees Only` |
+| Public verification | `https://financial-business-accounting.web.app/app` returned 200; the current tunnel `/health` returned `ok`; `/login` returned 200 with FinIntel |
+| Offline package | `dist\FinIntel-Offline` and `FinIntel-Offline-0.26.zip` rebuilt; embedded runtime reported `openpyxl 3.1.5` and `finintel 0.26` |
+| Setup EXE | Rebuilt with IExpress and installed into `%LOCALAPPDATA%\FinIntel` in test mode; installed health returned `FinIntel/0.26`, first run created `data/finintel.db`, and the installed runtime seeded 20 budgets and printed Hindi words |
+| Archive integrity | Installer and release ZIPs passed `ZipFile.testzip()`; the offline ZIP was rebuilt by the package builder |
+| Artifact sizes | Setup **about 18.7 MB**, installer ZIP **about 37.1 MB**, offline ZIP **about 18.6 MB**, release ZIP **about 55.7 MB** |
+| Copied release | The four artifacts and support files were copied to `D:\finance business software`; all four SHA-256 values match `D:\FinIntel-Offline-0.26` |
+
+### 52.1 Final artifact hashes
+
+The current SHA-256 values are stored in `SHA256SUMS.txt` next to the four
+artifacts in `D:\FinIntel-Offline-0.26` and `D:\finance business software`. They
+are kept outside the offline ZIP so that changing the documentation cannot
+invalidate the hash record it describes. The two copies must match.
+
+### 52.2 Honest limits
+
+- The demo budgets are synthetic planning examples, not a real target, forecast or
+  financial advice.
+- The 100% view is a composition chart; it cannot show a negative slice. Non-positive
+  period balances are excluded there, while the signed stacked column keeps them.
+- Hindi amount-in-words uses reviewed number words but still needs a native Hindi
+  accounting/legal review of the full document wording.
+- The public link still depends on this PC staying powered on, signed in and online.
 - The installer is not code-signed; Windows SmartScreen may warn.
 - The developer credit remains blank until the owner supplies the exact name.

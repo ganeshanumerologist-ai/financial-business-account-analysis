@@ -81,6 +81,33 @@ class VisualGalleryTest(unittest.TestCase):
         self.assertTrue(names)
         self.assertTrue(names.issubset(set(visuals.STATE_NAMES.values())))
 
+    def test_demo_budget_plan_populates_goals(self):
+        payload = visuals.gallery(self.conn, self.tenant,
+                                  "2026-04-01", "2026-10-31", "en")
+        goals = next(visual for group in payload["groups"]
+                     for visual in group["visuals"]
+                     if visual["key"] == "goals")
+        self.assertIn("option", goals)
+        self.assertNotEqual(goals.get("kind"), "empty")
+        self.assertGreater(payload["goals"]["budgeted_accounts"], 0)
+        self.assertEqual(len(payload["goals"]["budget"]), 2)
+        self.assertEqual(len(payload["goals"]["actual"]), 2)
+
+    def test_negative_rounding_does_not_suppress_percent_chart(self):
+        payload = visuals.gallery(self.conn, self.tenant,
+                                  "2026-04-01", "2026-10-31", "en")
+        percent = next(visual for group in payload["groups"]
+                       for visual in group["visuals"]
+                       if visual["key"] == "100-stacked-column")
+        self.assertIn("option", percent)
+        self.assertNotEqual(percent.get("kind"), "empty")
+        values = [value for series in percent["option"]["series"]
+                  for value in series["data"]]
+        self.assertTrue(values)
+        self.assertTrue(all(value >= 0 for value in values))
+        names = {series["name"] for series in percent["option"]["series"]}
+        self.assertNotIn("5900 Rounding Off", names)
+
 
 if __name__ == "__main__":
     unittest.main()

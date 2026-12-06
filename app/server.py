@@ -3499,7 +3499,7 @@ it is posted. Debits and credits must still balance exactly.</div>
     <tr><td>{esc(i18n.t(lang, "Round off"))}</td><td class="amt">{money.fmt(inv["round_off_paise"])}</td></tr>
     <tr class="grand"><td>{esc(i18n.t(lang, "Invoice total"))}</td><td class="amt">{money.fmt(inv["total_paise"])}</td></tr>
   </table></div>
-  <div class="words"><b>{esc(i18n.t(lang, "Amount in words:"))}</b> {esc(money.amount_in_words(inv["total_paise"]))}</div>
+  <div class="words"><b>{esc(i18n.t(lang, "Amount in words:"))}</b> {esc(money.amount_in_words(inv["total_paise"], lang))}</div>
   <div class="foot">
     {bank}{terms}
     <div class="sign"><div>{esc(i18n.t(lang, "For {name}").replace("{name}", t["name"]))}</div><div class="line">{esc(i18n.t(lang, "Authorised signatory"))}</div></div>
@@ -10623,8 +10623,7 @@ journal entry and use <b>Edit</b> on the entry to correct it.</p>
         counterparty = tr("Customer") if is_customer else tr("Vendor")
         closing_label = (tr("Amount due from customer") if is_customer
                          else tr("Amount payable to vendor"))
-        words_label = (tr("Closing balance in words (English)") if lang == "hi"
-                       else tr("Closing balance in words"))
+        words_label = tr("Closing balance in words")
         note = i18n.t(lang, "This is a computer-generated statement from FinIntel. It is shared as a read-only link and expires on {date}.").replace(
             "{date}", share["expires_at"][:10])
         en_current = ' aria-current="true"' if lang == "en" else ""
@@ -10677,7 +10676,7 @@ journal entry and use <b>Edit</b> on the entry to correct it.</p>
     </tbody>
     <tfoot><tr class="stmt-total"><td colspan="5">{esc(tr("Closing balance"))}</td><td class="num">{money.fmt(st["closing"])}</td></tr></tfoot>
   </table>
-  <div class="words"><b>{esc(words_label)}:</b> {esc(money.amount_in_words(st["closing"]))}</div>
+  <div class="words"><b>{esc(words_label)}:</b> {esc(money.amount_in_words(st["closing"], lang))}</div>
   <div class="foot">
     <div class="box"><b>{esc(tenant["name"])}</b><div class="addr">{esc(tenant["bank_name"] or "")} {esc(tenant["bank_account"] or "")} {esc(tenant["bank_ifsc"] or "")}</div>
       <div class="stmt-note">{esc(note)}</div></div>

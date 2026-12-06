@@ -144,6 +144,21 @@ class WordsTest(unittest.TestCase):
     def test_negative_amount_in_words(self):
         self.assertTrue(money.amount_in_words(-100).startswith("Minus "))
 
+    def test_hindi_amount_in_words(self):
+        self.assertEqual(money.amount_in_words(0, "hi"), "शून्य रुपये मात्र")
+        self.assertEqual(money.amount_in_words(100, "hi"), "एक रुपया मात्र")
+        self.assertEqual(money.amount_in_words(11800, "hi"),
+                         "एक सौ अठारह रुपये मात्र")
+        self.assertEqual(money.amount_in_words(1004000, "hi"),
+                         "दस हज़ार चालीस रुपये मात्र")
+        self.assertEqual(
+            money.amount_in_words(145486430, "hi"),
+            "चौदह लाख चौवन हज़ार आठ सौ चौंसठ रुपये और तीस पैसे मात्र")
+        self.assertEqual(
+            money.amount_in_words(12345678, "hi"),
+            "एक लाख तेईस हज़ार चार सौ छप्पन रुपये और अठहत्तर पैसे मात्र")
+        self.assertTrue(money.amount_in_words(-100, "hi").startswith("माइनस "))
+
 
 if __name__ == "__main__":
     unittest.main()

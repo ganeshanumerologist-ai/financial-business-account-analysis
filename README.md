@@ -96,10 +96,11 @@ dashboard packs: collections and payments, inventory and working capital, tax cl
 board snapshot, cash conversion, and quarterly tax and profit. The full finance pack now keeps all
 19 registered actual metrics instead of truncating at 12. Build 0.26 also adds the first slice of
 the **full-app English/Hindi translation** with a saved per-user language preference, the seven
-navigation headings, menu groups and links, shell buttons, and common page titles. Page bodies and
-reports remain English and are translated next. Power BI Service refresh/RLS, offline-to-online
-sync and a generative AI provider remain planned.
-Covered by **350 automated tests that pass on this machine** (see `docs/TEST_RESULTS.md`).
+navigation headings, menu groups and links, shell buttons, common page titles, the main financial
+statements, party documents, the report library and Hindi amount-in-words on invoice/statement
+prints. Some individual report bodies and print/export documents remain English. Power BI Service
+refresh/RLS, offline-to-online sync and a generative AI provider remain planned.
+Covered by **363 automated tests that pass on this machine** (see `docs/TEST_RESULTS.md`).
 
 It is **not production-ready yet**: GST portal upload, e-invoice/IRN, e-way bills, TDS/TCS,
 email delivery, ownership transfer, PostgreSQL and the Next.js front end are not built. GSTR-1,
@@ -123,7 +124,7 @@ Or step by step:
 
 ```powershell
 python -m pip install -r requirements.txt  # approved openpyxl dependency
-python -m unittest discover -s tests       # 360 tests
+python -m unittest discover -s tests       # 363 tests
 python -m app.server                       # http://127.0.0.1:8000
 ```
 
@@ -303,7 +304,7 @@ balanced journal or vice versa.
 python -m unittest discover -s tests -v
 ```
 
-Last verified: **360 tests, OK, 51.452 s**, Python 3.14.6, Windows.
+Last verified: **363 tests, OK, 62.090 s**, Python 3.14.6, Windows.
 
 Backup drill:
 

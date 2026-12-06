@@ -603,3 +603,31 @@ page had zero old-brand strings; `tester@arthivio.test` returned HTTP 401 while
 `tester@finintel.test` signed in; the rebuilt Setup EXE installed and reported `FinIntel 0.26`;
 the offline package and archive integrity checks passed. Final hashes are in
 `docs/TEST_RESULTS.md` section 51 and `SHA256SUMS.txt`.
+
+### B-029 - Demo Goals card empty and 100% expense chart hidden (fixed)
+
+**Symptom:** the demo tenant had no budgets, so the Goals visual showed an empty card. A tiny
+negative rounding-off balance was included in the "Other expense ledgers" remainder, so the
+100% stacked expense column refused to render even though the main expense ledgers were positive.
+
+**Fix:** `app/demo.py` seeds 20 monthly budget rows for the demo tenant, and the existing live demo
+database was updated with the same plan. `app/visuals.py` now excludes ledgers whose net period
+total is zero or negative before building the expense matrix, matching the analytics
+expense-breakdown contract. The signed stacked column still shows signed actuals.
+
+**Evidence:** full suite **363 tests, OK**, 62.090 s; live `/reports/visuals` rendered Goals and the
+100% stacked column as **Actuals only**; `test_visuals` covers both regressions. Final hashes are
+in `docs/TEST_RESULTS.md` section 52 and `SHA256SUMS.txt`.
+
+### B-030 - Hindi amount-in-words stayed English (fixed)
+
+**Symptom:** Hindi invoice print and the Hindi public statement used Devanagari digits but kept
+the amount-in-words value in English, with the public statement explicitly labelling it English.
+
+**Fix:** `money.amount_in_words(value, "hi")` returns Devanagari words using Indian lakh/crore
+scales. The invoice print and public statement pass the selected language; English mode and
+ASCII exports keep the existing English words.
+
+**Evidence:** `test_gstr1` covers Hindi words; the live Hindi invoice print returned
+`राशि शब्दों में: चौबीस हज़ार तीन सौ उनतालीस रुपये मात्र` and no `Rupees Only`. Native Hindi
+accounting/legal review is still pending.

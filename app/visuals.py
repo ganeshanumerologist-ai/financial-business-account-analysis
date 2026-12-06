@@ -145,6 +145,11 @@ def _monthly_expense_matrix(conn: sqlite3.Connection, tenant_id: str,
             "code": row["code"], "name": row["name"], "total": 0})
         item["total"] += amount
         by_period.setdefault(key, {})[row["period"]] = amount
+    # Match the analytics expense-breakdown contract: a ledger whose net
+    # period total is zero or negative is not an expense share. Keeping it in
+    # "Other" would inject a negative slice and suppress the 100% view.
+    by_account = {key: item for key, item in by_account.items()
+                  if item["total"] > 0}
     top = [pair for pair in sorted(
         by_account.items(), key=lambda pair: pair[1]["total"], reverse=True)
         if pair[1]["total"] > 0][:max(1, keep)]
