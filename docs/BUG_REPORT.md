@@ -594,9 +594,10 @@ everywhere.
 **Fix:** all user-visible branding is FinIntel. The supplied logo is the official asset: full logo
 on sign-in/setup, cropped mark in the topbar and public nav, PNG/ICO icons and a regenerated
 1200x630 social image. Package and artifact names are `FinIntel-*`. Legacy `ARTHIVIO_*`
-environment variables, `data/arthivio.db`, old backup files and the old
-`%LOCALAPPDATA%\ARTHIVIO` folder are retained only for upgrade compatibility; the installer
-copies old data into `%LOCALAPPDATA%\FinIntel` without deleting the original.
+environment variables, `data/arthivio.db` and old backup files remain for upgrade
+compatibility; the installer copies old data into `%LOCALAPPDATA%\FinIntel` without deleting
+the original. The duplicate legacy folder was later removed after hash verification (see the
+maintenance note below).
 
 **Evidence:** full suite **360 tests, OK**, 51.452 s; live local pages and the deployed Firebase
 page had zero old-brand strings; `tester@arthivio.test` returned HTTP 401 while

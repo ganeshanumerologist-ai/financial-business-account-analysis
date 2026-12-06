@@ -2235,7 +2235,7 @@ tenant isolation or export formats.
 | Check | Result |
 |---|---|
 | Full test suite | **360 tests, OK**, 51.452 s, Python 3.14.6, Windows |
-| Brand sweep | User-visible `ARTHIVIO`/`Arthivio`/`arthivio` strings replaced with FinIntel. Remaining legacy names are deliberate upgrade compatibility: `ARTHIVIO_*` environment fallbacks, `data/arthivio.db`, old backup files and the old `%LOCALAPPDATA%\ARTHIVIO` folder. |
+| Brand sweep | User-visible `ARTHIVIO`/`Arthivio`/`arthivio` strings replaced with FinIntel. Remaining legacy names are deliberate upgrade compatibility: `ARTHIVIO_*` environment fallbacks, `data/arthivio.db`, old backup files and the old `%LOCALAPPDATA%\ARTHIVIO` folder (the duplicate folder was later removed on 2026-12-06 after hash verification; see section 53). |
 | App branding | Page titles, topbar, login, setup, print headers, footer, server header and error pages show FinIntel. The full uploaded logo appears on sign-in/setup; the cropped mark appears in the topbar and public nav. |
 | Public page | No old brand in `firebase-public/index.html`, `/app` or `404.html`; logo, PNG/ICO icons and regenerated 1200x630 social image are served. |
 | Public claims | Unsupported customer counts, uptime, security grades and support promises remain removed. The page states the online demo depends on its host staying on. |
